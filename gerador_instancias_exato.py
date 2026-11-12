@@ -4,9 +4,7 @@ As arvores sao geradas via a biblioteca NetworkX, com chamada a funcao ust_sampl
 A geracao da arvore segue o mesmo metodo da feita em Di Summa et al (2011)
 """
 
-import numpy as np
 import networkx
-import random
 
 
 def gravar_instancia(n: int, seed: int, caminho_arquivo):
@@ -19,5 +17,7 @@ def gravar_instancia(n: int, seed: int, caminho_arquivo):
 
 
 if __name__ == "__main__":
-    # TODO : Adicionar chamadas para criar os arquivos
-    pass
+    seed = 42
+    for n in [50, 60, 70, 80, 90, 100, 150, 200]:
+        filename = f"./instancias-exato/n_{n}.txt"
+        gravar_instancia(n, seed, filename)
