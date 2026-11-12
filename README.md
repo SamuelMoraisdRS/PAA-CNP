@@ -28,11 +28,11 @@ python3 --version
 ### 2. Entre na pasta do projeto
 
 ```bash
-cd PAA-CNP
+cd PAA_CNP
 ```
 
 O programa também roda a partir de outra pasta, indicando o caminho até o
-`main.py` (por exemplo, `python3 caminho/para/PAA-CNP/main.py`).
+`main.py` (por exemplo, `python3 caminho/para/PAA_CNP/main.py`).
 
 ### 3. Abra a interface
 
