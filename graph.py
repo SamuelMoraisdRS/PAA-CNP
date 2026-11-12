@@ -1,6 +1,6 @@
 """
 Implementação de classe para grafos não direcionados utilizando lista de adjacência.
-Os objetos são instanciados a partir de documentos .txt no formato proposto por Ventresca
+Os objetos são instanciados a partir de documentos .txt no formato Ventresca
 """
 
 from __future__ import annotations

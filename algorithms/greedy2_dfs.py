@@ -97,7 +97,7 @@ def evaluate_all(graph: Graph, removed: set[int]) -> list[int | None]:
                     low[p] = min(low[p], low[v])
                     subtree_size[p] += subtree_size[v]
                     # Com a subarvore explorado, checa se nao existe aresta de retorno na subarvore para algum antecedente de v.
-                    # Se não existir, entao o vertice v é ponto de corte que isola a subarvore e gera um componente.
+                    # Se não existir, entao o vertice v e ponto de corte que isola a subarvore e gera um componente.
                     if low[v] >= dfn[p]:
                         cut_mass[p] += subtree_size[v]
                         split_value[p] += pairs(subtree_size[v])
@@ -110,11 +110,11 @@ def evaluate_all(graph: Graph, removed: set[int]) -> list[int | None]:
             # o cálculo é melhor explicado no trabalho de Ventresca
             remainder = comp_size - 1 - cut_mass[v]
 
-            # Preenchendo o valor de f para a remocao de v contando apenas o PRÓPRIO COMPONENTE GERADO POR V.
+            # Preenchendo o valor de f para a remocao de v contando apenas o PROPRIO COMPONENTE GERADO POR V.
             # O valor final depende do f total
             result[v] = split_value[v] + pairs(remainder) - comp_pairs
 
-    # NOTE : Soma os valores de f por componente com o f total. O f total só é obtido depois de processar todos os componentes individualmente, então precisa ser feito depois do loop principal. adiciona custo |V|.
+    # NOTE : Soma os valores de f por componente com o f total. O f total so e calculado depois de todos os componentes , entao precisa ser feito depois do loop principal.
     for v in range(n):
         if result[v] is not None:
             result[v] += total_f

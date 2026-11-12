@@ -31,7 +31,7 @@ RESULTS_DIR = os.path.join(BASE_DIR, "resultados")
 #  NOTE : Mapeamento das instancias deste trabalho. O dicionario mapeia o grafo de entrada ao
 # seu respectivo K padrao e ao KBV, ambos extraidos da Tabela IV de
 # Synthetic benchmark of Ventresca (2012). K and best known values Zhou, Hao & Glover (2019), "Memetic search for identifying critical nodes
-# in sparse graphs", IEEE Transactions on Cybernetics, Table IV.
+# in sparse graphs", IEEE Transactions on Cybernetics
 INSTANCES = {
     "BarabasiAlbert_n500m1": (50, 195),
     "BarabasiAlbert_n1000m1": (75, 558),
