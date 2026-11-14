@@ -1,13 +1,19 @@
 """
-Implementacao do 'greedy2', como proposto por Addis et al.
+Implementacao do algoritmo 'greedy2', definido por Addis et al.
 
+Esta e a versao ingenua: cada vertice candidato a remocao 'i' eh avaliado recalculando a funcao 'f', com f(S U {i}).
+Cada iteracao tem complexidade temporal O(n(n+m)), com a execucao completa custando O(kn(n+m))
+
+A implementacao retorna duas listas: a lista dos K vertices escolhidos para a remocao (order), na ordem de escolha; e
+o valor de 'f' computado a cada passo (history).
 """
 
+# Allows annotations like set[int] on Python < 3.9
 from __future__ import annotations
 
 from graph import Graph
-from f_function import f_function
 
+from f_function import f_function
 
 import math
 
@@ -35,7 +41,7 @@ def greedy2(graph: Graph, k: int) -> tuple[list[int], list[int]]:
         S.add(critical_node)
         order.append(critical_node)
         history.append(lowest_f_value)
-        # f = 0: nao sobrou nenhuma aresta, remover mais vertices nao diminui f
+        # se a remocao nao  f
         if lowest_f_value == 0:
             break
 
