@@ -83,7 +83,7 @@ def dp_cnp(T: Arvore, K: int, raiz: int = 0) -> int:
                                     continue
                                 val = F_ai[p][q] + G[0][k - q]
                                 if val < melhor:
-                                    best = val
+                                    melhor = val
                     else:  # m > 0: a mantido
                         for q in range(k + 1):
                             if q > tamanho_ai:
