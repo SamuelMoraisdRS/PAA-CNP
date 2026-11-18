@@ -29,7 +29,7 @@ Implementação em Python, sem bibliotecas externas, de:
 | `Ventresca/` | Instâncias da literatura (as 4 Barabási-Albert são árvores). |
 | `instancias-exato/` | Árvores geradas para o trabalho 2. |
 | `resultados/` | Relatórios e tabelas gerados. |
-| `relatorio/trabalho1/`, `PAA_CNP.pdf` | Relatório do trabalho 1 (LaTeX, em `template-latex/`, e o PDF). |
+| `relatorio/trabalho1/` | Relatório do trabalho 1 (PDF em `PAA_CNP.pdf`; LaTeX em `template-latex/`). |
 | `relatorio/trabalho2/` | Relatório do trabalho 2 (LaTeX, pronto para compilar: `.tex`, `.bib`, `.sty` e `.bst`). |
 
 ---
