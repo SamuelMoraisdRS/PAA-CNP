@@ -1,0 +1,102 @@
+
+======================================================================
+PROBLEMA DOS NÓS CRÍTICOS (CNP) — greedy2 e exato (PD em árvores)
+======================================================================
+Instâncias disponíveis:
+   1) BarabasiAlbert_n500m1      K=50    (Ventresca)
+   2) BarabasiAlbert_n1000m1     K=75    (Ventresca)
+   3) BarabasiAlbert_n2500m1     K=100   (Ventresca)
+   4) BarabasiAlbert_n5000m1     K=150   (Ventresca)
+   5) ErdosRenyi_n250            K=50    (Ventresca)
+   6) ErdosRenyi_n500            K=80    (Ventresca)
+   7) ErdosRenyi_n1000           K=140   (Ventresca)
+   8) ErdosRenyi_n2500           K=200   (Ventresca)
+   9) ForestFire_n250            K=50    (Ventresca)
+  10) ForestFire_n500            K=110   (Ventresca)
+  11) ForestFire_n1000           K=150   (Ventresca)
+  12) ForestFire_n2000           K=200   (Ventresca)
+  13) WattsStrogatz_n250         K=70    (Ventresca)
+  14) WattsStrogatz_n500         K=125   (Ventresca)
+  15) WattsStrogatz_n1000        K=200   (Ventresca)
+  16) WattsStrogatz_n1500        K=265   (Ventresca)
+  17) exemplo7                   K=2     (testes)
+  18) arvore_exemplo             K=1     (instancias-exato)
+  19) n_100                      K=10    (instancias-exato)
+  20) n_200                      K=20    (instancias-exato)
+  21) n_300                      K=30    (instancias-exato)
+  22) n_400                      K=40    (instancias-exato)
+  23) n_500                      K=50    (instancias-exato)
+  24) n_600                      K=60    (instancias-exato)
+  25) n_700                      K=70    (instancias-exato)
+  26) n_800                      K=80    (instancias-exato)
+  27) n_900                      K=90    (instancias-exato)
+  28) n_1000                     K=100   (instancias-exato)
+  29) n_1500                     K=150   (instancias-exato)
+  30) n_1600                     K=160   (instancias-exato)
+  31) n_2000                     K=200   (instancias-exato)
+  32) n_2500                     K=250   (instancias-exato)
+   T) Rodar todas as instâncias de Ventresca (gera a tabela; o exato roda só nas árvores)
+   S) Sair
+Escolha uma opção: Algoritmo:
+  1) Exato (programação dinâmica em árvores; garante o ótimo)
+  2) greedy2 rápido (DFS + pontos de articulação)
+  3) greedy2 ingênuo (recalcula f do zero; lento nas instâncias grandes)
+Escolha [Enter = 1]:   Aviso: o exato pode levar de segundos a horas, conforme n e K (ver tempos no README).
+  O exato será executado nas 4 instâncias que são árvores.
+
+[ 1/4] BarabasiAlbert_n500m1    K=50   f(G\R)=195      (10.54 s)
+[ 2/4] BarabasiAlbert_n1000m1   K=75   f(G\R)=558      (143.88 s)
+[ 3/4] BarabasiAlbert_n2500m1   K=100  f(G\R)=3704     (1616.92 s)
+[ 4/4] BarabasiAlbert_n5000m1   K=150  f(G\R)=10196    (20145.13 s)
+
+======================================================================
+RESUMO — Exato: programação dinâmica em árvores (Di Summa et al.)
+======================================================================
+Instância                    n      m    K    f(G\R)    melhor       gap  tempo(s)
+BarabasiAlbert_n500m1      500    499   50       195       195    +0.00%    10.539
+BarabasiAlbert_n1000m1    1000    999   75       558       558    +0.00%   143.881
+BarabasiAlbert_n2500m1    2500   2499  100      3704      3704    +0.00%  1616.921
+BarabasiAlbert_n5000m1    5000   4999  150     10196     10196    +0.00% 20145.132
+
+Tabela salva em: resultados/tabela_exato.csv
+Relatórios individuais salvos em: resultados/<instancia>_exato.txt
+
+======================================================================
+PROBLEMA DOS NÓS CRÍTICOS (CNP) — greedy2 e exato (PD em árvores)
+======================================================================
+Instâncias disponíveis:
+   1) BarabasiAlbert_n500m1      K=50    (Ventresca)
+   2) BarabasiAlbert_n1000m1     K=75    (Ventresca)
+   3) BarabasiAlbert_n2500m1     K=100   (Ventresca)
+   4) BarabasiAlbert_n5000m1     K=150   (Ventresca)
+   5) ErdosRenyi_n250            K=50    (Ventresca)
+   6) ErdosRenyi_n500            K=80    (Ventresca)
+   7) ErdosRenyi_n1000           K=140   (Ventresca)
+   8) ErdosRenyi_n2500           K=200   (Ventresca)
+   9) ForestFire_n250            K=50    (Ventresca)
+  10) ForestFire_n500            K=110   (Ventresca)
+  11) ForestFire_n1000           K=150   (Ventresca)
+  12) ForestFire_n2000           K=200   (Ventresca)
+  13) WattsStrogatz_n250         K=70    (Ventresca)
+  14) WattsStrogatz_n500         K=125   (Ventresca)
+  15) WattsStrogatz_n1000        K=200   (Ventresca)
+  16) WattsStrogatz_n1500        K=265   (Ventresca)
+  17) exemplo7                   K=2     (testes)
+  18) arvore_exemplo             K=1     (instancias-exato)
+  19) n_100                      K=10    (instancias-exato)
+  20) n_200                      K=20    (instancias-exato)
+  21) n_300                      K=30    (instancias-exato)
+  22) n_400                      K=40    (instancias-exato)
+  23) n_500                      K=50    (instancias-exato)
+  24) n_600                      K=60    (instancias-exato)
+  25) n_700                      K=70    (instancias-exato)
+  26) n_800                      K=80    (instancias-exato)
+  27) n_900                      K=90    (instancias-exato)
+  28) n_1000                     K=100   (instancias-exato)
+  29) n_1500                     K=150   (instancias-exato)
+  30) n_1600                     K=160   (instancias-exato)
+  31) n_2000                     K=200   (instancias-exato)
+  32) n_2500                     K=250   (instancias-exato)
+   T) Rodar todas as instâncias de Ventresca (gera a tabela; o exato roda só nas árvores)
+   S) Sair
+Escolha uma opção: 

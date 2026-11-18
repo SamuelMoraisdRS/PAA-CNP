@@ -1,0 +1,24 @@
+======================================================================
+RELATÓRIO DO EXPERIMENTO — Problema dos Nós Críticos (CNP)
+======================================================================
+Instância ................ BarabasiAlbert_n500m1
+Arquivo .................. Ventresca/BarabasiAlbert_n500m1.txt
+Vértices (n) ............. 500
+Arestas (m) .............. 499
+K (máx. de remoções) ..... 50
+Algoritmo ................ Exato: programação dinâmica em árvores (Di Summa et al.)
+Tempo de execução ........ 10.539 s
+f(G) sem remoções ........ 124750
+f(G\R) obtido ............ 195
+Melhor valor conhecido ... 195
+Gap para o melhor ........ +0.00%
+
+MELHOR SOLUÇÃO ENCONTRADA
+|R| ...................... 50
+f(G\R) ................... 195
+R (ordenado):
+  0 1 2 4 5 6 8 9 11 13 14 15 18 20 21 23 27 29 31 32 37 38 40 41 45
+  49 50 58 65 66 67 76 79 81 84 95 99 111 121 124 127 132 141 169 179
+  218 233 236 308 349
+Ótimo garantido: a PD examina implicitamente todas as soluções.
+======================================================================

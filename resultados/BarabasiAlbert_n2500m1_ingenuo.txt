@@ -7,7 +7,7 @@ Vértices (n) ............. 2500
 Arestas (m) .............. 2499
 K (máx. de remoções) ..... 100
 Algoritmo ................ greedy2 ingênuo (recalcula f do zero), O(k·n·(n+m))
-Tempo de execução ........ 107.780 s
+Tempo de execução ........ 88.240 s
 f(G) sem remoções ........ 3123750
 f(G\R) obtido ............ 3726
 Melhor valor conhecido ... 3704

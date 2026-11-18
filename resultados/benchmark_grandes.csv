@@ -1,0 +1,5 @@
+instancia,n,m,alpha,k,f_exato,tempo_exato_s,status_exato,f_greedy2,tempo_greedy2_s,status_greedy2,f_greedy2_dfs,tempo_greedy2_dfs_s,status_greedy2_dfs,gap_greedy2_pct,gap_greedy2_dfs_pct
+n_1500,1500,1499,0.2,150,2423,1123.491457,OK,2578,40.797866,OK,2578,0.131580,OK,+6.40,+6.40
+n_1600,1600,1599,0.2,160,2631,1850.681143,OK,2797,48.899637,OK,2797,0.146098,OK,+6.31,+6.31
+n_2000,2000,1999,0.2,200,3264,3785.784436,OK,3487,93.798822,OK,3487,0.222859,OK,+6.83,+6.83
+n_2500,2500,2499,0.2,250,TIMEOUT,7200.000112,TIMEOUT,4184,183.323865,OK,4184,0.345541,OK,-,-

@@ -7,7 +7,7 @@ Vértices (n) ............. 500
 Arestas (m) .............. 1496
 K (máx. de remoções) ..... 125
 Algoritmo ................ greedy2 rápido (DFS + pontos de articulação), O(k(n+m))
-Tempo de execução ........ 0.099 s
+Tempo de execução ........ 0.048 s
 f(G) sem remoções ........ 124750
 f(G\R) obtido ............ 69378
 Melhor valor conhecido ... 2072

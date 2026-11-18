@@ -1,0 +1,5 @@
+instancia,n,m,K,algoritmo,f_obtido,melhor_conhecido,gap_percent,tempo_s
+BarabasiAlbert_n500m1,500,499,50,exato,195,195,0.00,10.539
+BarabasiAlbert_n1000m1,1000,999,75,exato,558,558,0.00,143.881
+BarabasiAlbert_n2500m1,2500,2499,100,exato,3704,3704,0.00,1616.921
+BarabasiAlbert_n5000m1,5000,4999,150,exato,10196,10196,0.00,20145.132

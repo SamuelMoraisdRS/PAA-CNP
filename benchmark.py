@@ -8,6 +8,9 @@ Script de benchmark para execucao dos algoritmos:
 Entrada: arvores salvas em ./instancias-exato/
 Parametros: K = floor(alpha * (n / 2)) para alpha em [0.2, 0.4, 0.6, 0.8, 1.0]
 Saida: impressao em tela, arquivo TXT formatado e arquivo CSV em ./resultados/
+
+Com --retomar, as configuracoes (instancia, alpha) ja concluidas no CSV de saida
+sao mantidas e nao sao executadas de novo.
 """
 
 from __future__ import annotations
@@ -18,8 +21,10 @@ import csv
 from datetime import datetime
 import math
 import os
+import platform
 import re
 import signal
+import statistics
 import sys
 import time
 
@@ -33,6 +38,7 @@ from arvore import Arvore
 from algorithms.exato import dp_cnp
 from algorithms.greedy2 import greedy2
 from algorithms.greedy2_dfs import greedy2_dfs
+from f_function import f_function
 
 DEFAULT_INSTANCES_DIR = os.path.join(BASE_DIR, "instancias-exato")
 DEFAULT_RESULTS_DIR = os.path.join(BASE_DIR, "resultados")
@@ -41,6 +47,10 @@ DEFAULT_OUTPUT_TXT = os.path.join(DEFAULT_RESULTS_DIR, "benchmark_exato.txt")
 
 DEFAULT_ALPHAS = [0.2, 0.4, 0.6, 0.8, 1.0]
 DEFAULT_SIZES = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]
+DEFAULT_SEEDS = [42]  # semente das instancias n_<n>.txt (ver gerador_instancias_exato.py)
+
+# n_<n>.txt (semente 42) ou n_<n>_s<semente>.txt
+PADRAO_NOME = re.compile(r"^n_(\d+)(?:_s(\d+))?$")
 
 
 class TimeoutException(Exception):
@@ -90,10 +100,12 @@ def listar_instancias(
     min_n: int | None = None,
     max_n: int | None = None,
     instance_filter: list[str] | None = None,
+    seeds: list[int] | None = DEFAULT_SEEDS,
 ) -> list[tuple[str, str, int]]:
     """
     Descobre e filtra instancias validas de arvores na pasta indicada.
     Retorna lista de tuplas (nome_instancia, caminho_arquivo, n).
+    O filtro de sementes nao se aplica quando instancias sao pedidas pelo nome.
     """
     if not os.path.isdir(instances_dir):
         raise FileNotFoundError(f"Diretorio de instancias nao encontrado: {instances_dir}")
@@ -106,10 +118,12 @@ def listar_instancias(
         filepath = os.path.join(instances_dir, filename)
         name = filename[:-4]
 
-        # Extrai n a partir do nome ou da primeira linha do arquivo
-        match = re.match(r"^n_(\d+)$", name)
+        # Extrai n (e a semente) a partir do nome ou n da primeira linha do arquivo
+        semente = None
+        match = PADRAO_NOME.match(name)
         if match:
             n = int(match.group(1))
+            semente = int(match.group(2)) if match.group(2) else DEFAULT_SEEDS[0]
         else:
             # Tenta ler n da primeira linha
             try:
@@ -121,6 +135,8 @@ def listar_instancias(
 
         # Filtros
         if instance_filter and name not in instance_filter and filename not in instance_filter:
+            continue
+        if not instance_filter and seeds is not None and semente not in seeds:
             continue
         if sizes is not None and not all_files and n not in sizes:
             continue
@@ -137,12 +153,18 @@ def listar_instancias(
 
 
 def executar_exato(graph: Graph, arvore: Arvore, k: int, timeout: int) -> tuple[int | str, float, str]:
-    """Executa o algoritmo exato (dp_cnp) com medicao de tempo via perf_counter."""
+    """
+    Executa o algoritmo exato (dp_cnp, com reconstrucao da solucao) com medicao de
+    tempo via perf_counter. Fora da medicao, confere que o conjunto reconstruido tem
+    K vertices e que f_function(conjunto) e igual ao valor otimo informado.
+    """
     start = time.perf_counter()
     try:
         with time_limit(timeout):
-            f_val = dp_cnp(arvore, k)
+            f_val, removidos = dp_cnp(arvore, k)
         elapsed = time.perf_counter() - start
+        if len(set(removidos)) != k or f_function(graph, set(removidos)) != f_val:
+            return "ERROR", elapsed, "ERROR: solucao reconstruida nao confere com o valor otimo"
         return f_val, elapsed, "OK"
     except TimeoutException:
         elapsed = time.perf_counter() - start
@@ -333,6 +355,166 @@ def formatar_estatisticas(linhas: list[dict], algoritmos: list[str]) -> str:
     return "\n".join(lines)
 
 
+def descrever_plataforma() -> str:
+    """Resumo da plataforma de teste (para reprodutibilidade), so com a biblioteca padrao."""
+    cpu = platform.processor() or platform.machine()
+    ram = ""
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for linha in f:
+                if linha.startswith("model name"):
+                    cpu = linha.split(":", 1)[1].strip()
+                    break
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            kb = int(f.readline().split()[1])
+            ram = f" | RAM: {kb / 1024 / 1024:.1f} GB"
+    except (OSError, ValueError, IndexError):
+        pass
+    return (
+        f"Python {platform.python_version()} ({platform.python_implementation()}) | "
+        f"{platform.system()} {platform.release()} | "
+        f"CPU: {cpu} ({os.cpu_count()} núcleos lógicos){ram}"
+    )
+
+
+def calcular_gaps(linha: dict, algoritmos: list[str]) -> None:
+    """Preenche na linha os gaps das heuristicas em relacao ao exato."""
+    if "exato" not in algoritmos:
+        return
+    for heur in ("greedy2", "greedy2_dfs"):
+        if heur in algoritmos:
+            gap = calcular_gap(linha[f"f_{heur}"], linha["f_exato"])
+            linha[f"gap_{heur}"] = gap
+            linha[f"gap_{heur}_pct"] = gap.rstrip("%") if gap != "-" else "-"
+
+
+def campos_csv(algoritmos: list[str]) -> list[str]:
+    campos = ["instancia", "n", "m", "alpha", "k"]
+    for alg in algoritmos:
+        campos.extend([f"f_{alg}", f"tempo_{alg}_s", f"status_{alg}"])
+    if "exato" in algoritmos:
+        for heur in ("greedy2", "greedy2_dfs"):
+            if heur in algoritmos:
+                campos.append(f"gap_{heur}_pct")
+    return campos
+
+
+def linha_para_csv(linha: dict, algoritmos: list[str]) -> dict:
+    row = {c: linha[c] for c in ("instancia", "n", "m", "alpha", "k")}
+    for alg in algoritmos:
+        row[f"f_{alg}"] = linha[f"f_{alg}"]
+        row[f"tempo_{alg}_s"] = f"{linha[f'tempo_{alg}']:.6f}"
+        row[f"status_{alg}"] = linha[f"status_{alg}"]
+    if "exato" in algoritmos:
+        for heur in ("greedy2", "greedy2_dfs"):
+            if heur in algoritmos:
+                row[f"gap_{heur}_pct"] = linha.get(f"gap_{heur}_pct", "-")
+    return row
+
+
+def chave_execucao(instancia: str, alpha: float) -> tuple[str, float]:
+    return instancia, round(float(alpha), 6)
+
+
+def carregar_csv_anterior(caminho: str, algoritmos: list[str]) -> dict:
+    """
+    Le um CSV de execucao anterior (para --retomar). Retorna {(instancia, alpha): linha}.
+    Linhas sem as colunas dos algoritmos pedidos sao ignoradas. Cada linha recebe
+    '_completa' = True se todos os algoritmos terminaram com status OK.
+    """
+    anteriores = {}
+    if not os.path.exists(caminho):
+        return anteriores
+    with open(caminho, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            try:
+                linha = {
+                    "instancia": row["instancia"],
+                    "n": int(row["n"]),
+                    "m": int(row["m"]),
+                    "alpha": float(row["alpha"]),
+                    "k": int(row["k"]),
+                }
+                completa = True
+                for alg in algoritmos:
+                    status = row[f"status_{alg}"]
+                    linha[f"status_{alg}"] = status
+                    linha[f"tempo_{alg}"] = float(row[f"tempo_{alg}_s"])
+                    if status == "OK":
+                        linha[f"f_{alg}"] = int(row[f"f_{alg}"])
+                    else:
+                        linha[f"f_{alg}"] = row[f"f_{alg}"]
+                        completa = False
+            except (KeyError, ValueError, TypeError):
+                continue
+            calcular_gaps(linha, algoritmos)
+            linha["_completa"] = completa
+            anteriores[chave_execucao(linha["instancia"], linha["alpha"])] = linha
+    return anteriores
+
+
+def formatar_agregado(linhas: list[dict], algoritmos: list[str]) -> str | None:
+    """
+    Tabela de media e desvio padrao por (n, alpha), agregando as varias sementes
+    (instancias n_<n>.txt e n_<n>_s<semente>.txt). So e gerada se algum grupo tiver
+    mais de uma instancia.
+    """
+    if "exato" not in algoritmos:
+        return None
+    grupos: dict[tuple[int, float], list[dict]] = {}
+    for r in linhas:
+        if r["status_exato"] == "OK":
+            grupos.setdefault((r["n"], round(r["alpha"], 6)), []).append(r)
+    if not any(len(g) > 1 for g in grupos.values()):
+        return None
+
+    def media_desvio(valores: list[float]) -> str:
+        if not valores:
+            return "-"
+        desvio = statistics.stdev(valores) if len(valores) > 1 else 0.0
+        return f"{statistics.mean(valores):.2f} ± {desvio:.2f}"
+
+    heurs = [h for h in ("greedy2", "greedy2_dfs") if h in algoritmos]
+    rotulo = {"greedy2": "Gap_G2 (%)", "greedy2_dfs": "Gap_DFS (%)"}
+    header = f"{'n':>5} | {'alpha':>5} | {'K':>5} | {'#inst':>5} | {'T_Exato (s)':>20}"
+    for h in heurs:
+        header += f" | {rotulo[h]:>18}"
+    out = [
+        "MÉDIA ± DESVIO PADRÃO POR (n, alpha) — várias sementes",
+        "=" * len(header),
+        header,
+        "-" * len(header),
+    ]
+    for (n, alpha), grupo in sorted(grupos.items()):
+        tempos = [r["tempo_exato"] for r in grupo]
+        linha = (
+            f"{n:>5} | {alpha:>5.1f} | {grupo[0]['k']:>5} | {len(grupo):>5} | "
+            f"{media_desvio(tempos):>20}"
+        )
+        for h in heurs:
+            gaps = []
+            for r in grupo:
+                if r[f"status_{h}"] != "OK":
+                    continue
+                f_opt, f_h = r["f_exato"], r[f"f_{h}"]
+                if f_opt > 0:
+                    gaps.append(100.0 * (f_h - f_opt) / f_opt)
+                elif f_h == 0:
+                    gaps.append(0.0)
+            linha += f" | {media_desvio(gaps):>18}"
+        out.append(linha)
+    out.append("=" * len(header))
+    return "\n".join(out)
+
+
+def caminho_livre(caminho: str, sufixo: str) -> str:
+    """Se o arquivo ja existe, devolve o mesmo nome com um sufixo (para nao sobrescrever)."""
+    if not os.path.exists(caminho):
+        return caminho
+    raiz, ext = os.path.splitext(caminho)
+    return f"{raiz}_{sufixo}{ext}"
+
+
 def run_benchmark(
     instances_dir: str = DEFAULT_INSTANCES_DIR,
     sizes: list[int] | None = DEFAULT_SIZES,
@@ -345,6 +527,9 @@ def run_benchmark(
     min_n: int | None = None,
     max_n: int | None = None,
     instance_filter: list[str] | None = None,
+    seeds: list[int] | None = DEFAULT_SEEDS,
+    retomar: bool = False,
+    sobrescrever: bool = False,
 ):
     if algorithms is None:
         algorithms = ["exato", "greedy2", "greedy2_dfs"]
@@ -360,6 +545,7 @@ def run_benchmark(
         min_n=min_n,
         max_n=max_n,
         instance_filter=instance_filter,
+        seeds=seeds,
     )
 
     if not instancias:
@@ -369,40 +555,64 @@ def run_benchmark(
     os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
     os.makedirs(os.path.dirname(os.path.abspath(output_txt)), exist_ok=True)
 
-    # Prepara cabecalho CSV
-    csv_fieldnames = ["instancia", "n", "m", "alpha", "k"]
-    for alg in algorithms:
-        csv_fieldnames.extend([f"f_{alg}", f"tempo_{alg}_s", f"status_{alg}"])
-    if "exato" in algorithms:
-        if "greedy2" in algorithms:
-            csv_fieldnames.append("gap_greedy2_pct")
-        if "greedy2_dfs" in algorithms:
-            csv_fieldnames.append("gap_greedy2_dfs_pct")
+    # Resultados anteriores: com --retomar, mantem o que ja foi concluido.
+    # Sem --retomar e sem --sobrescrever, nunca apaga um resultado existente:
+    # grava em arquivos novos, com a data/hora no nome.
+    anteriores = {}
+    if retomar:
+        anteriores = carregar_csv_anterior(output_csv, algorithms)
+    elif not sobrescrever:
+        sufixo = datetime.now().strftime("%Y%m%d-%H%M%S")
+        novo_csv = caminho_livre(output_csv, sufixo)
+        novo_txt = caminho_livre(output_txt, sufixo)
+        if novo_csv != output_csv or novo_txt != output_txt:
+            print(
+                "[AVISO] Já existem resultados nos arquivos de saída; eles serão preservados.\n"
+                "        Use --retomar para continuar a execução anterior ou --sobrescrever para substituí-la."
+            )
+        output_csv, output_txt = novo_csv, novo_txt
 
-    # Inicia o arquivo CSV
+    selecionadas = {chave_execucao(inst[0], a) for inst in instancias for a in alphas}
+    # mantidas: execucoes completas, ou de fora da selecao atual (preservadas como estao)
+    mantidas = {
+        chave: linha
+        for chave, linha in anteriores.items()
+        if linha["_completa"] or chave not in selecionadas
+    }
+
+    # Inicia o arquivo CSV (regravando primeiro as execucoes mantidas)
     csv_file = open(output_csv, "w", newline="", encoding="utf-8")
-    csv_writer = csv.DictWriter(csv_file, fieldnames=csv_fieldnames)
+    csv_writer = csv.DictWriter(csv_file, fieldnames=campos_csv(algorithms))
     csv_writer.writeheader()
+    for linha in mantidas.values():
+        csv_writer.writerow(linha_para_csv(linha, algorithms))
     csv_file.flush()
 
-    total_execucoes = len(instancias) * len(alphas)
+    pendentes = sum(1 for chave in selecionadas if chave not in mantidas)
     contador = 0
-    linhas_resultados = []
+    linhas_resultados = list(mantidas.values())
 
     print("=" * 80)
     print("INICIANDO BENCHMARK CNP EM ÁRVORES")
     print(f"Data/Hora: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Plataforma: {descrever_plataforma()}")
     print(f"Diretório de instâncias: {instances_dir}")
     print(f"Instâncias selecionadas ({len(instancias)}): {[inst[0] for inst in instancias]}")
     print(f"Valores de alpha ({len(alphas)}): {alphas}")
     print(f"Algoritmos: {algorithms}")
     print(f"Timeout por algoritmo: {timeout} s (0 = sem timeout)")
+    if retomar:
+        print(f"Retomando: {len(selecionadas) - pendentes} execuções já concluídas serão puladas")
+    print(f"Execuções a fazer: {pendentes}")
     print(f"Arquivo CSV: {output_csv}")
     print(f"Arquivo TXT: {output_txt}")
     print("=" * 80)
 
     try:
         for inst_name, filepath, n in instancias:
+            if all(chave_execucao(inst_name, a) in mantidas for a in alphas):
+                continue
+
             graph = Graph(filepath)
             m = graph.num_edges()
 
@@ -410,6 +620,8 @@ def run_benchmark(
             arvore = Arvore(graph) if "exato" in algorithms else None
 
             for alpha in alphas:
+                if chave_execucao(inst_name, alpha) in mantidas:
+                    continue
                 contador += 1
                 k = calcular_k(n, alpha)
 
@@ -422,7 +634,7 @@ def run_benchmark(
                 }
 
                 log_parts = [
-                    f"[{contador:>3}/{total_execucoes}] {inst_name:<8} (n={n}, a={alpha:.1f}, k={k}):"
+                    f"[{contador:>3}/{pendentes}] {inst_name:<8} (n={n}, a={alpha:.1f}, k={k}):"
                 ]
 
                 # Executa cada algoritmo solicitado
@@ -442,40 +654,13 @@ def run_benchmark(
                         log_parts.append(f"{alg}={f_val} ({elapsed:.3f}s)")
 
                 # Calcula gaps em relacao ao exato
-                if "exato" in algorithms:
-                    f_opt = linha["f_exato"]
-                    if "greedy2" in algorithms:
-                        gap_g2 = calcular_gap(linha["f_greedy2"], f_opt)
-                        linha["gap_greedy2"] = gap_g2
-                        linha["gap_greedy2_pct"] = gap_g2.rstrip("%") if gap_g2 != "-" else "-"
-                    if "greedy2_dfs" in algorithms:
-                        gap_dfs = calcular_gap(linha["f_greedy2_dfs"], f_opt)
-                        linha["gap_greedy2_dfs"] = gap_dfs
-                        linha["gap_greedy2_dfs_pct"] = gap_dfs.rstrip("%") if gap_dfs != "-" else "-"
+                calcular_gaps(linha, algorithms)
 
                 # Imprime progresso em tempo real na tela
                 print(" | ".join(log_parts), flush=True)
 
                 # Salva linha incremental no CSV
-                csv_row = {
-                    "instancia": linha["instancia"],
-                    "n": linha["n"],
-                    "m": linha["m"],
-                    "alpha": linha["alpha"],
-                    "k": linha["k"],
-                }
-                for alg in algorithms:
-                    csv_row[f"f_{alg}"] = linha[f"f_{alg}"]
-                    csv_row[f"tempo_{alg}_s"] = f"{linha[f'tempo_{alg}']:.6f}"
-                    csv_row[f"status_{alg}"] = linha[f"status_{alg}"]
-
-                if "exato" in algorithms:
-                    if "greedy2" in algorithms:
-                        csv_row["gap_greedy2_pct"] = linha.get("gap_greedy2_pct", "-")
-                    if "greedy2_dfs" in algorithms:
-                        csv_row["gap_greedy2_dfs_pct"] = linha.get("gap_greedy2_dfs_pct", "-")
-
-                csv_writer.writerow(csv_row)
+                csv_writer.writerow(linha_para_csv(linha, algorithms))
                 csv_file.flush()
 
                 linhas_resultados.append(linha)
@@ -489,17 +674,23 @@ def run_benchmark(
         print("Nenhum resultado gerado.")
         return
 
+    linhas_resultados.sort(key=lambda r: (r["n"], natural_key(r["instancia"]), r["alpha"]))
+
     # Gera relatorio consolidado para exibicao e arquivo TXT
     tabela_txt = formatar_tabela_relatorio(linhas_resultados, algorithms)
+    agregado_txt = formatar_agregado(linhas_resultados, algorithms)
     stats_txt = formatar_estatisticas(linhas_resultados, algorithms)
 
     relatorio_completo = (
         f"RELATÓRIO DE BENCHMARK — PROBLEMA DOS NÓS CRÍTICOS (CNP EM ÁRVORES)\n"
         f"Data de Execução: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        f"Plataforma: {descrever_plataforma()}\n"
         f"Diretório de instâncias: {instances_dir}\n"
-        f"Algoritmos testados: {', '.join(EXECUTORES[a][0] for a in algorithms)}\n\n"
+        f"Algoritmos testados: {', '.join(EXECUTORES[a][0] for a in algorithms)}\n"
+        f"Timeout por algoritmo: {timeout} s (0 = sem timeout)\n\n"
         f"{tabela_txt}\n\n"
-        f"{stats_txt}\n"
+        + (f"{agregado_txt}\n\n" if agregado_txt else "")
+        + f"{stats_txt}\n"
     )
 
     # Imprime tabela final na tela
@@ -574,6 +765,25 @@ def main():
         help="Tempo limite por algoritmo em segundos (padrao: 300; 0 desativa)",
     )
     parser.add_argument(
+        "--sementes",
+        nargs="+",
+        type=int,
+        default=DEFAULT_SEEDS,
+        help="Sementes das instancias a usar (padrao: 42 = arquivos n_<n>.txt; "
+        "outras = n_<n>_s<semente>.txt)",
+    )
+    parser.add_argument(
+        "--retomar",
+        action="store_true",
+        help="Mantem as execucoes ja concluidas no CSV de saida e roda so as que faltam",
+    )
+    parser.add_argument(
+        "--sobrescrever",
+        action="store_true",
+        help="Substitui o CSV/TXT de saida existente (sem esta opcao, um resultado "
+        "existente e preservado e a saida vai para um arquivo com data/hora no nome)",
+    )
+    parser.add_argument(
         "--output-csv",
         default=DEFAULT_OUTPUT_CSV,
         help=f"Arquivo CSV de saida (padrao: {DEFAULT_OUTPUT_CSV})",
@@ -600,6 +810,9 @@ def main():
         min_n=args.min_n,
         max_n=args.max_n,
         instance_filter=args.instances,
+        seeds=args.sementes,
+        retomar=args.retomar,
+        sobrescrever=args.sobrescrever,
     )
 
 

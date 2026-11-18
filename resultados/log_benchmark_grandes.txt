@@ -1,0 +1,82 @@
+================================================================================
+INICIANDO BENCHMARK CNP EM ÁRVORES
+Data/Hora: 2026-11-17 18:23:46
+Plataforma: Python 3.14.10 (CPython) | Linux 7.2.15+kali-amd64 | CPU: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 núcleos lógicos) | RAM: 31.1 GB
+Diretório de instâncias: /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/instancias-exato
+Instâncias selecionadas (4): ['n_1500', 'n_1600', 'n_2000', 'n_2500']
+Valores de alpha (1): [0.2]
+Algoritmos: ['exato', 'greedy2', 'greedy2_dfs']
+Timeout por algoritmo: 7200 s (0 = sem timeout)
+Execuções a fazer: 4
+Arquivo CSV: resultados/benchmark_grandes.csv
+Arquivo TXT: resultados/benchmark_grandes.txt
+================================================================================
+[  1/4] n_1500   (n=1500, a=0.2, k=150): | exato=2423 (1123.491s) | greedy2=2578 (40.798s) | greedy2_dfs=2578 (0.132s)
+[  2/4] n_1600   (n=1600, a=0.2, k=160): | exato=2631 (1850.681s) | greedy2=2797 (48.900s) | greedy2_dfs=2797 (0.146s)
+[  3/4] n_2000   (n=2000, a=0.2, k=200): | exato=3264 (3785.784s) | greedy2=3487 (93.799s) | greedy2_dfs=3487 (0.223s)
+[  4/4] n_2500   (n=2500, a=0.2, k=250): | exato=TIMEOUT (>7200s) | greedy2=4184 (183.324s) | greedy2_dfs=4184 (0.346s)
+
+RELATÓRIO DE BENCHMARK — PROBLEMA DOS NÓS CRÍTICOS (CNP EM ÁRVORES)
+Data de Execução: 2026-11-17 22:22:33
+Plataforma: Python 3.14.10 (CPython) | Linux 7.2.15+kali-amd64 | CPU: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz (16 núcleos lógicos) | RAM: 31.1 GB
+Diretório de instâncias: /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/instancias-exato
+Algoritmos testados: Exato (PD), Greedy2 (Ingênuo), Greedy2 DFS (Otimizado)
+Timeout por algoritmo: 7200 s (0 = sem timeout)
+
+=============================================================================================================================================
+Instância  |     n |  alpha |     K |   f(Exato) |  T_Exato(s) | f(Greedy2) | T_Greedy2(s) |     f(DFS) |    T_DFS(s) |    Gap_G2 |   Gap_DFS
+-----------+-------+--------+-------+------------+-------------+------------+-------------+------------+-------------+-----------+----------
+n_1500     |  1500 |    0.2 |   150 |       2423 |   1123.4915 |       2578 |     40.7979 |       2578 |      0.1316 |    +6.40% |    +6.40%
+n_1600     |  1600 |    0.2 |   160 |       2631 |   1850.6811 |       2797 |     48.8996 |       2797 |      0.1461 |    +6.31% |    +6.31%
+n_2000     |  2000 |    0.2 |   200 |       3264 |   3785.7844 |       3487 |     93.7988 |       3487 |      0.2229 |    +6.83% |    +6.83%
+n_2500     |  2500 |    0.2 |   250 |    TIMEOUT |    >7200.0s |       4184 |    183.3239 |       4184 |      0.3455 |         - |         -
+=============================================================================================================================================
+
+RESUMO ESTATÍSTICO DO BENCHMARK
+--------------------------------------------------
+Total de configurações (instância, alpha, K) testadas: 4
+
+Algoritmo: Exato (PD) (exato)
+  - Concluídos com sucesso: 3
+  - Timeouts: 1
+  - Erros: 0
+  - Tempo total: 6759.9570 s
+  - Tempo médio: 2253.3190 s
+  - Tempo mínimo: 1123.4915 s
+  - Tempo máximo: 3785.7844 s
+
+Algoritmo: Greedy2 (Ingênuo) (greedy2)
+  - Concluídos com sucesso: 4
+  - Timeouts: 0
+  - Erros: 0
+  - Tempo total: 366.8202 s
+  - Tempo médio: 91.7050 s
+  - Tempo mínimo: 40.7979 s
+  - Tempo máximo: 183.3239 s
+
+Algoritmo: Greedy2 DFS (Otimizado) (greedy2_dfs)
+  - Concluídos com sucesso: 4
+  - Timeouts: 0
+  - Erros: 0
+  - Tempo total: 0.8461 s
+  - Tempo médio: 0.2115 s
+  - Tempo mínimo: 0.1316 s
+  - Tempo máximo: 0.3455 s
+
+Comparação com o Ótimo (Exato) -> Greedy2 (Ingênuo):
+  - Total de instâncias comparáveis: 3
+  - Vezes em que encontrou a solução ótima: 0 (0.0%)
+  - Gap médio: 6.51%
+  - Gap máximo: 6.83%
+
+Comparação com o Ótimo (Exato) -> Greedy2 DFS (Otimizado):
+  - Total de instâncias comparáveis: 3
+  - Vezes em que encontrou a solução ótima: 0 (0.0%)
+  - Gap médio: 6.51%
+  - Gap máximo: 6.83%
+--------------------------------------------------
+
+
+[OK] Resultados gravados com sucesso:
+  - CSV: resultados/benchmark_grandes.csv
+  - TXT: resultados/benchmark_grandes.txt

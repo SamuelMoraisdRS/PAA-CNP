@@ -15,7 +15,8 @@ def dfs(G: Graph, raiz: int = 0) -> tuple[list[int], list[int], list[list[int]]]
     pos_ordem = []
 
     visitado[raiz] = True
-    # NOTE : Ate que podiamos fazer a recursao, ja que |V| < 200
+    # NOTE : DFS iterativa (pilha explicita): as arvores chegam a milhares de vertices,
+    # e a recursao poderia estourar o limite de recursao do Python
     pilha = [raiz]
 
     while pilha:
