@@ -3,36 +3,16 @@
 Trabalhos da disciplina de PAA.
 Autores: **Leonardo Machado Moreira** e **Samuel Morais da Rocha e Silva**.
 
-Implementação em Python, sem bibliotecas externas, de:
+Implementação em Python:
 
-- **Trabalho 1** — a heurística gulosa construtiva *greedy2* (Addis et al.), em
+- **Trabalho 1** — a heurística gulosa construtiva greedy2 (Addis et al.), em
   duas versões: uma ingênua, que recalcula a função objetivo do zero para cada
   candidato, e uma rápida, baseada em busca em profundidade e pontos de
   articulação (Ventresca e Aleman, 2015).
-- **Trabalho 2** — um **algoritmo exato** por programação dinâmica para o CNP
-  em **árvores** (Di Summa et al., 2011), que devolve o valor ótimo e o
+- **Trabalho 2** — um algoritmo exato por programação dinâmica para o CNP
+  em árvores (Di Summa et al., 2011), que devolve o valor ótimo e o
   conjunto de vértices removidos, e a comparação dele com o greedy2.
 
----
-
-## Estrutura
-
-| Arquivo / pasta | Conteúdo |
-|---|---|
-| `main.py` | Interface: escolhe a instância, K e o algoritmo; mostra e salva o relatório. |
-| `benchmark.py` | Experimento do trabalho 2: exato × greedy2 × greedy2 DFS nas árvores. |
-| `algorithms/exato.py` | Algoritmo exato (PD em árvores, com reconstrução da solução). |
-| `algorithms/greedy2.py`, `algorithms/greedy2_dfs.py` | Gulosos do trabalho 1. |
-| `gerador_instancias_exato.py` | Gerador das árvores aleatórias usadas no trabalho 2. |
-| `testes/teste_exato.py` | Confere o exato contra força bruta em árvores pequenas. |
-| `estimar_custo_pd.py` | Conta as iterações da PD em cada árvore, sem executá-la (`python3 estimar_custo_pd.py [alpha]`). |
-| `Ventresca/` | Instâncias da literatura (as 4 Barabási-Albert são árvores). |
-| `instancias-exato/` | Árvores geradas para o trabalho 2. |
-| `resultados/` | Relatórios e tabelas gerados. |
-| `relatorio/trabalho1/` | Relatório do trabalho 1 (PDF em `PAA_CNP.pdf`; LaTeX em `template-latex/`). |
-| `relatorio/trabalho2/` | Relatório do trabalho 2 (LaTeX, pronto para compilar: `.tex`, `.bib`, `.sty` e `.bst`). |
-
----
 
 ## Como executar
 
@@ -151,97 +131,17 @@ python3 benchmark.py --timeout 0
 ```
 
 Para cada árvore de `instancias-exato/` (por padrão n = 100, 200, …, 1000) e
-cada α ∈ {0,2; 0,4; 0,6; 0,8; 1,0}, usa K = ⌊α · n / 2⌋ e roda o exato, o
-greedy2 ingênuo e o greedy2 DFS. Mostra o progresso na tela e grava:
+cada α (consultar relatorio). Mostra o progresso na tela e grava:
 
 - `resultados/benchmark_exato.csv`: uma linha por (instância, α), com f, tempo
   e status de cada algoritmo e o gap de cada guloso em relação ao ótimo;
 - `resultados/benchmark_exato.txt`: a tabela formatada, a plataforma de teste
   (CPU, RAM, versão do Python) e um resumo estatístico.
 
-A solução do exato é conferida em todas as execuções: o conjunto reconstruído
-precisa ter K vértices e `f(G\R)` precisa ser igual ao valor ótimo.
 
-**Se os arquivos de saída já existirem, eles não são apagados:** o resultado
-vai para um arquivo novo, com a data e a hora no nome. Para continuar uma
-execução anterior, use `--retomar`; para substituí-la, `--sobrescrever`.
+### 5. Arquivos de resultados
 
-| Parâmetro | Significado |
-|---|---|
-| `--sizes 100 200 …` | Tamanhos n a rodar (padrão: 100 a 1000, de 100 em 100). |
-| `--instances n_900 n_1000` | Instâncias específicas, pelo nome. |
-| `--all-instances` | Todas as instâncias da pasta. |
-| `--min-n`, `--max-n` | Filtra por tamanho. |
-| `--alphas 0.2 0.4 …` | Valores de α (padrão: 0.2 0.4 0.6 0.8 1.0). |
-| `--algorithms exato greedy2 greedy2_dfs` | Algoritmos a rodar (padrão: os três). |
-| `--timeout S` | Limite por execução, em segundos (padrão: 300; `0` = sem limite). |
-| `--sementes 42 1 2 …` | Sementes das árvores (padrão: 42, os arquivos `n_<n>.txt`). |
-| `--retomar` | Mantém o que já foi concluído no CSV e roda só o que falta. |
-| `--sobrescrever` | Substitui os arquivos de saída existentes. |
-| `--output-csv`, `--output-txt` | Outros nomes para os arquivos de saída. |
-| `--instances-dir` | Outra pasta de instâncias. |
-
-Exemplos:
-
-```bash
-# continuar o benchmark padrão, rodando só o que ainda falta
-python3 benchmark.py --timeout 0 --retomar
-
-# instâncias grandes só com α = 0,2, com limite de 2 h por execução
-python3 benchmark.py --sizes 1500 2000 2500 --alphas 0.2 --timeout 7200 \
-    --output-csv resultados/benchmark_grandes.csv --output-txt resultados/benchmark_grandes.txt
-```
-
-#### Várias árvores por tamanho (sementes)
-
-```bash
-# 1. gera 4 árvores extras por tamanho (arquivos n_<n>_s<semente>.txt)
-python3 gerador_instancias_exato.py --tamanhos 100 200 300 400 500 --sementes 1 2 3 4
-
-# 2. roda o benchmark com as 5 árvores de cada tamanho
-python3 benchmark.py --timeout 0 --sizes 100 200 300 400 500 --sementes 42 1 2 3 4 \
-    --output-csv resultados/benchmark_sementes.csv --output-txt resultados/benchmark_sementes.txt
-```
-
-Com mais de uma árvore por tamanho, o TXT ganha uma tabela com média ± desvio
-padrão do tempo do exato e do gap dos gulosos, por (n, α).
-
-### 5. Gerador de instâncias
-
-```bash
-python3 gerador_instancias_exato.py
-```
-
-Gera árvores rotuladas uniformemente aleatórias: sorteia uma sequência de
-Prüfer com `random.Random(semente)` e a decodifica na árvore correspondente.
-Com a semente padrão (42), recria exatamente os arquivos de
-`instancias-exato/` (arquivos já existentes são pulados; use `--sobrescrever`
-para regravá-los). Parâmetros: `--tamanhos`, `--sementes`, `--saida`,
-`--sobrescrever`.
-
-O formato dos arquivos é o mesmo das instâncias de Ventresca: a primeira linha
-tem n, e cada linha seguinte tem `vértice : vizinhos`.
-
-### 6. Teste de correção do exato
-
-```bash
-python3 testes/teste_exato.py
-```
-
-Compara o exato com força bruta em 300 árvores aleatórias com até 11 vértices,
-para todos os K de 0 a n (cerca de 2.000 casos). Confere o valor ótimo, o
-tamanho do conjunto removido e se `f(G\R)` desse conjunto é igual ao ótimo.
-Parâmetros opcionais: `python3 testes/teste_exato.py <num_arvores> <n_max> <semente>`.
-
-Para rodar o exato direto em um arquivo, sem o menu:
-
-```bash
-python3 -m algorithms.exato instancias-exato/n_100.txt 10
-```
-
-### 7. Arquivos de resultados
-
-Tudo o que aparece na tela também é salvo em `resultados/`:
+Todo os outputs são salvos em `resultados/`:
 
 - `<instancia>_<algoritmo>.txt`: relatório de uma execução feita pelo
   `main.py` (instância, n, m, K, algoritmo, tempo, f(G \ R), melhor valor

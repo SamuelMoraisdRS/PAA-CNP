@@ -33,7 +33,7 @@ def dp_cnp(
     T: Arvore, K: int, raiz: int = 0, reconstruir: bool = True
 ) -> tuple[int, list[int] | None]:
     """
-    Resolve o CNP de forma exata na arvore T removendo exatamente K vertices.
+    Resolve o CNP de forma exata na arvore T removendo K vertices.
 
     Retorna (valor_otimo, removidos):
         valor_otimo -- menor numero de pares conectados apos remover K vertices;
@@ -44,11 +44,12 @@ def dp_cnp(
     if not 0 <= K <= n:
         raise ValueError(f"K deve estar entre 0 e n={n} (recebido K={K})")
 
-    W = K + 1  # numero de colunas k = 0..K
+    W = K + 1  # numero de colunas da tabela de PD (k = 0..K)
 
     # == Tabelas da PD
     # F[v][m][k] = F_v(m, k). A tabela de um filho e liberada assim que ele e
-    # incorporado ao pai, pois nao e mais usada (a reconstrucao usa so as escolhas).
+    # incorporado ao pai, pois nao e mais usada (o pai ja incorpora o o minimo de caminhos
+    # e a reconstrucao usa so as escolhas).
     F = [None] * n
     # tamanhos das subarvores
     tamanhos = [0] * n
