@@ -55,13 +55,6 @@ def dp_cnp(
     tamanhos = [0] * n
 
     # == Escolhas para a reconstrucao (guardadas na ida)
-    # escolhas[v] e uma lista alinhada com T.filhos[v]:
-    #   escolhas[v][i], i < s-1 -> fusao com o filho a_i: vetor plano indexado por
-    #                              m*W + k, com o par (q, p) codificado como
-    #                              q * (|T_{a_i}| + 1) + p  (-1 = estado inviavel)
-    #   escolhas[v][s-1]        -> caso base com o ultimo filho a_s: para m = 0
-    #                              (v removido), o p de a_s que deu o minimo, por k.
-    #                              Para m > 0 a escolha e fixa (p = m-1).
     escolhas = [None] * n if reconstruir else None
 
     for v in T.pos_ordem:
