@@ -14,4 +14,13 @@ def vizinhanca_N1(grafo, S, K):
             if valores[v] is not None and valores[v] < melhor_f:
                 melhor_f = valores[v]
                 melhor_u, melhor_v = u, v
-    return melhor_u, melhor_v, melhor_f
+
+    return melhor_u, melhor_v, melhor
+
+def busca_local(grafo, S, K):
+    """Busca local com melhor melhoria"""
+        while True:
+            u, v, f_novo = vizinhanca_N1(grafo, S, K)
+            if u is None:  # nenhum movimento melhora
+                return S
+            S = (S - {u}) | {v}_f
