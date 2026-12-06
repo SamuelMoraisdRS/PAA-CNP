@@ -11,6 +11,8 @@ from .greedy2_dfs import evaluate_all, greedy2_dfs
 def vizinhanca_N1(grafo: Graph, s: set[int], K: int) -> tuple[int, int, int]:
     """Vizinhanca N1 de  Aringhieri et al. (2016)"""
     melhor_u, melhor_v, melhor_f = None, None, f_function(grafo, s)
+    if melhor_f == 0:
+        return None, None, 0
     for u in s:
         s_sem_u = s - {u}
         # aproveita o evaluate_all para avaliar o
@@ -80,11 +82,13 @@ def argmin_remocao(grafo: Graph, S: set[int]) -> int:
     return melhor_u
 
 
-def perturbacao(grafo: Graph, s: set[int], K: int) -> set[int]:
+def perturbacao(grafo: Graph, s: set[int], K: int, rng=None) -> set[int]:
     s_novo = set(s)
     comps = componentes(grafo, s_novo)
+    if not comps:
+        return s_novo
     maior = max(comps, key=len)
-    cobertura = vertex_cover_aleatorio(grafo, maior)
+    cobertura = vertex_cover_aleatorio(grafo, maior, rng)
     s_novo |= cobertura
     while len(s_novo) > K:
         u = argmin_remocao(grafo, s_novo)  # greedy rule 1
@@ -92,23 +96,38 @@ def perturbacao(grafo: Graph, s: set[int], K: int) -> set[int]:
     return s_novo
 
 
-def ils(grafo: Graph, K: int, max_sem_melhora: int = 50, tempo_limite: int = None):
+def ils(
+    grafo: Graph,
+    K: int,
+    max_sem_melhora: int = 50,
+    tempo_limite: int = None,
+    rng=None,
+):
     #  NOTE : Usando o tempo limite de Zhou et al.
     if not tempo_limite:
         tempo_limite = 3600
 
-    s = greedy2_dfs(grafo, K)
+    t0 = time.time()
+    order, _ = greedy2_dfs(grafo, K)
+    s = set(order)
     s = busca_local(grafo, s, K)
     s_best = set(s)
     f_best = f_function(grafo, s_best)
-    t0 = time.time()
+    f_s = f_best
     sem_melhora = 0
-    while (time.time() - t0 < tempo_limite) and (sem_melhora < max_sem_melhora):
-        s_pert = perturbacao(grafo, s, K)
+    n_iter = 0
+    while (
+        f_best > 0
+        and (time.time() - t0 < tempo_limite)
+        and (sem_melhora < max_sem_melhora)
+    ):
+        n_iter += 1
+        s_pert = perturbacao(grafo, s, K, rng=rng)
         s_local = busca_local(grafo, s_pert, K)
         f_local = f_function(grafo, s_local)
-        if f_local <= f_function(grafo, s):
+        if f_local <= f_s:
             s = s_local
+            f_s = f_local
             if f_local < f_best:
                 s_best = set(s)
                 f_best = f_local
@@ -117,4 +136,10 @@ def ils(grafo: Graph, K: int, max_sem_melhora: int = 50, tempo_limite: int = Non
                 sem_melhora += 1
         else:
             sem_melhora += 1
-    return s_best
+
+    if f_best == 0 or sem_melhora >= max_sem_melhora:
+        motivo = "convergencia"
+    else:
+        motivo = "tempo"
+
+    return s_best, f_best, n_iter, motivo
