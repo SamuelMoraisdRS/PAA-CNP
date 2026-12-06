@@ -25,13 +25,23 @@ def vizinhanca_N1(grafo: Graph, s: set[int], K: int) -> tuple[int, int, int]:
     return melhor_u, melhor_v, melhor_f
 
 
-def busca_local(grafo: Graph, s: set[int], K: int) -> set[int]:
-    """Busca local com melhor melhoria"""
-    while True:
-        u, v, f_novo = vizinhanca_N1(grafo, s, K)
-        if u is None:  # nenhum movimento melhora
-            return s
-        s = (s - {u}) | {v}
+# Tentando primeira melhoria
+def busca_local(grafo, S, K, rng=None):
+    melhorou = True
+    while melhorou:
+        melhorou = False
+        f_atual = f_function(grafo, S)
+        for u in list(S):  # ordem fixa ou aleatória
+            S_sem_u = S - {u}
+            valores = evaluate_all(grafo, S_sem_u)
+            for v in range(grafo.num_vertices()):
+                if valores[v] is not None and valores[v] < f_atual:
+                    S = (S - {u}) | {v}
+                    melhorou = True
+                    break
+            if melhorou:
+                break
+    return S
 
 
 def vertex_cover_aleatorio(grafo, vertices, rng=None):
@@ -82,18 +92,31 @@ def argmin_remocao(grafo: Graph, S: set[int]) -> int:
     return melhor_u
 
 
-def perturbacao(grafo: Graph, s: set[int], K: int, rng=None) -> set[int]:
-    s_novo = set(s)
-    comps = componentes(grafo, s_novo)
+def perturbacao(grafo, S, K, rng=None):
+    S_original = set(S)
+    comps = componentes(grafo, S_original)
     if not comps:
-        return s_novo
-    maior = max(comps, key=len)
-    cobertura = vertex_cover_aleatorio(grafo, maior, rng)
-    s_novo |= cobertura
-    while len(s_novo) > K:
-        u = argmin_remocao(grafo, s_novo)  # greedy rule 1
-        s_novo.remove(u)
-    return s_novo
+        return S_original
+
+    comps_ordenados = sorted(comps, key=len, reverse=True)
+
+    for n_componentes in range(1, len(comps_ordenados) + 1):
+        S_novo = set(S_original)
+        # Fragmenta os n_componentes maiores
+        for comp in comps_ordenados[:n_componentes]:
+            cobertura = vertex_cover_aleatorio(grafo, comp, rng=rng)
+            S_novo |= cobertura
+        # Repara
+        while len(S_novo) > K:
+            u = argmin_remocao(grafo, S_novo)
+            S_novo.remove(u)
+        # Se mudou, retorna
+        if S_novo != S_original:
+            return S_novo
+
+    # Fallback: se nem fragmentando tudo a solução mudou (raro),
+    # força uma troca aleatória
+    return _swap_aleatorio(grafo, S_original, K, rng)
 
 
 def ils(
