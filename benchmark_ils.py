@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
+"""
+Benchmark do ILS no CNP — execucao unica: 30 runs por instancia.
+
+Sem opcoes de linha de comando: o script sempre executa 30 runs em cada
+uma das 16 instancias de Ventresca (2012), com K e KBV de Zhou et al. (2019).
+
+"""
 
 from __future__ import annotations
 
-import argparse
 import os
 import signal
 import sys
@@ -19,14 +25,24 @@ if BASE_DIR not in sys.path:
 from algorithms.ils import ils
 from graph import Graph
 
-DEFAULT_INSTANCES_DIR = os.path.join(BASE_DIR, "Ventresca")
-DEFAULT_RESULTS_DIR = os.path.join(BASE_DIR, "resultados/ILS")
-DEFAULT_RUNS_CSV = os.path.join(DEFAULT_RESULTS_DIR, "ils_runs.csv")
-DEFAULT_SUMMARY_CSV = os.path.join(DEFAULT_RESULTS_DIR, "ils_summary.csv")
-DEFAULT_TXT = os.path.join(DEFAULT_RESULTS_DIR, "ils_benchmark.txt")
+# ===========================================================================
+# Configuracao fixa (sem CLI)
+# ===========================================================================
+INSTANCES_DIR = os.path.join(BASE_DIR, "Ventresca")
+RESULTS_DIR = os.path.join(BASE_DIR, "resultados/ILS")
+RUNS_CSV = os.path.join(RESULTS_DIR, "ils_runs.csv")
+SUMMARY_CSV = os.path.join(RESULTS_DIR, "ils_summary.csv")
+TXT = os.path.join(RESULTS_DIR, "ils_benchmark.txt")
 
-# 16 instâncias de Ventresca (2012), K e KBV de Zhou et al. (2019).
-# Para ER2344, WS250, WS500, WS1000 e WS1500, o KBV é o do MACNP (melhor global).
+N_RUNS = 30
+SEEDS = list(range(N_RUNS))            # 0..29
+
+TEMPO_LIMITE = 3600                    # segundos (timeout por run)
+MAX_SEM_MELHORA = 50                    # parada por convergencia
+SAFETY_TIMEOUT = TEMPO_LIMITE + 60      # margem de seguranca (rede de protecao)
+
+# 16 instancias de Ventresca (2012), K e KBV de Zhou et al. (2019).
+# Para ER2344, WS250, WS500, WS1000 e WS1500, o KBV e o do MACNP (melhor global).
 INSTANCIAS_ZHOU = {
     "BarabasiAlbert_n500m1": (500, 499, 50, 195),
     "BarabasiAlbert_n1000m1": (1000, 999, 75, 558),
@@ -48,12 +64,12 @@ INSTANCIAS_ZHOU = {
 
 
 class TimeoutException(Exception):
-    """Lançada se o ILS travar (rede de segurança)."""
+    """Lancada se o ILS travar (rede de seguranca)."""
 
 
 @contextmanager
 def time_limit(seconds: int):
-    """Aborta a execução se ela ultrapassar 'seconds' (caso o ILS trave)."""
+    """Aborta a execucao se ela ultrapassar 'seconds' (caso o ILS trave)."""
     if seconds <= 0 or not hasattr(signal, "SIGALRM"):
         yield
         return
@@ -70,24 +86,26 @@ def time_limit(seconds: int):
         signal.signal(signal.SIGALRM, prev)
 
 
-def executar_ils_uma_run(graph, k, tempo_limite, max_sem_melhora, seed):
+def executar_ils_uma_run(graph: Graph, k: int, seed: int) -> dict:
     """
     Executa uma run do ILS com semente fixa.
-    Retorna dict com os campos de uma linha do CSV bruto.
+
+    Usa TEMPO_LIMITE (30000 s) como orcamento interno do ILS; na pratica,
+    a run termina antes por MAX_SEM_MELHORA. SAFETY_TIMEOUT e a rede de
+    protecao contra travamento (60 s acima do orcamento).
     """
     import random
 
     rng = random.Random(seed)
-    margem = max(30, int(tempo_limite * 2) + 10)
     start = time.perf_counter()
 
     try:
-        with time_limit(margem):
+        with time_limit(SAFETY_TIMEOUT):
             S, f_val, n_iter, motivo = ils(
                 graph,
                 k,
-                tempo_limite=tempo_limite,
-                max_sem_melhora=max_sem_melhora,
+                tempo_limite=TEMPO_LIMITE,
+                max_sem_melhora=MAX_SEM_MELHORA,
                 rng=rng,
             )
         elapsed = time.perf_counter() - start
@@ -119,15 +137,13 @@ def executar_ils_uma_run(graph, k, tempo_limite, max_sem_melhora, seed):
         }
 
 
-def listar_instancias(instances_dir, instance_filter=None):
-    """Filtra as 16 instâncias para as quais o arquivo .txt existe."""
+def listar_instancias(instances_dir: str) -> list[tuple[str, str, int, int, int, int]]:
+    """Lista as 16 instancias cujo .txt existe em 'instances_dir'."""
     selecionadas = []
     for nome, (n, m, K, kbv) in INSTANCIAS_ZHOU.items():
-        if instance_filter and nome not in instance_filter:
-            continue
         filepath = os.path.join(instances_dir, f"{nome}.txt")
         if not os.path.exists(filepath):
-            print(f"[AVISO] Ignorando {nome}: {filepath} não encontrado")
+            print(f"[AVISO] Ignorando {nome}: {filepath} nao encontrado")
             continue
         selecionadas.append((nome, filepath, n, m, K, kbv))
     selecionadas.sort(key=lambda x: (x[2], x[0]))
@@ -135,7 +151,7 @@ def listar_instancias(instances_dir, instance_filter=None):
 
 
 def _agregar(df_runs: pd.DataFrame) -> pd.DataFrame:
-    """Constrói o DataFrame resumo (uma linha por instância)."""
+    """DataFrame resumo (uma linha por instancia)."""
     summary = df_runs.groupby(["instancia", "n", "m", "K", "kbv"], as_index=False).agg(
         n_runs=("f_obtido", "count"),
         tempo_medio=("tempo_s", "mean"),
@@ -147,14 +163,8 @@ def _agregar(df_runs: pd.DataFrame) -> pd.DataFrame:
         iteracoes_media=("iteracoes", "mean"),
         n_convergencia=("motivo_parada", lambda s: int((s == "convergencia").sum())),
     )
-    # Gaps contra o KBV
-    summary["gap_melhor_pct"] = (
-        100.0 * (summary["f_melhor"] - summary["kbv"]) / summary["kbv"]
-    )
-    summary["gap_media_pct"] = (
-        100.0 * (summary["f_media"] - summary["kbv"]) / summary["kbv"]
-    )
-    # HITS: quantas runs atingiram o melhor da instância e o KBV
+    summary["gap_melhor_pct"] = 100.0 * (summary["f_melhor"] - summary["kbv"]) / summary["kbv"]
+    summary["gap_media_pct"] = 100.0 * (summary["f_media"] - summary["kbv"]) / summary["kbv"]
     hits_melhor = (
         df_runs.assign(
             hit=df_runs["f_obtido"]
@@ -170,35 +180,20 @@ def _agregar(df_runs: pd.DataFrame) -> pd.DataFrame:
     )
     summary = summary.merge(hits_melhor.rename("hits_melhor"), on="instancia")
     summary = summary.merge(hits_kbv.rename("hits_kbv"), on="instancia")
-    # Colunas na ordem do relatório
     return summary[
         [
-            "instancia",
-            "n",
-            "m",
-            "K",
-            "kbv",
-            "n_runs",
-            "tempo_medio",
-            "tempo_min",
-            "tempo_max",
-            "f_melhor",
-            "f_media",
-            "f_pior",
-            "gap_melhor_pct",
-            "gap_media_pct",
-            "hits_melhor",
-            "hits_kbv",
-            "iteracoes_media",
-            "n_convergencia",
+            "instancia", "n", "m", "K", "kbv", "n_runs",
+            "tempo_medio", "tempo_min", "tempo_max",
+            "f_melhor", "f_media", "f_pior",
+            "gap_melhor_pct", "gap_media_pct",
+            "hits_melhor", "hits_kbv",
+            "iteracoes_media", "n_convergencia",
         ]
     ]
 
 
-def _gerar_txt(
-    df_summary: pd.DataFrame, n_runs, tempo_limite, max_sem_melhora, seed_base
-) -> str:
-    """Relatório formatado (tabela + sumário) como string."""
+def _gerar_txt(df_summary: pd.DataFrame) -> str:
+    """Relatorio formatado (tabela + sumario) como string."""
     n_total = int(df_summary["n_runs"].sum())
     n_conv = int(df_summary["n_convergencia"].sum())
     hits_kbv = int(df_summary["hits_kbv"].sum())
@@ -206,58 +201,49 @@ def _gerar_txt(
     pct_kbv = (100.0 * hits_kbv / n_total) if n_total > 0 else 0.0
 
     linhas = [
-        "BENCHMARK ILS — PROBLEMA DOS NÓS CRÍTICOS",
+        "BENCHMARK ILS — PROBLEMA DOS NOS CRITICOS",
         f"Data: {datetime.now():%Y-%m-%d %H:%M:%S}",
-        f"Instâncias: {len(df_summary)} de Ventresca (2012), K/KBV de Zhou et al. (2019)",
-        f"Parâmetros: {n_runs} runs × {tempo_limite}s, max_sem_melhora={max_sem_melhora}, seed_base={seed_base}",
+        f"Instancias: {len(df_summary)} de Ventresca (2012), K/KBV de Zhou et al. (2019)",
+        f"Configuracao: {N_RUNS} runs x {TEMPO_LIMITE}s, "
+        f"max_sem_melhora={MAX_SEM_MELHORA}, seeds={SEEDS[0]}..{SEEDS[-1]}",
         "",
         df_summary.to_string(index=False, float_format=lambda v: f"{v:.4f}"),
         "",
-        "RESUMO ESTATÍSTICO",
+        "RESUMO ESTATISTICO",
         "-" * 70,
-        f"Execuções totais: {n_total}",
-        f"Execuções que pararam por convergência: {n_conv} ({pct_conv:.1f}%)",
+        f"Execucoes totais: {n_total}",
+        f"Execucoes que pararam por convergencia: {n_conv} ({pct_conv:.1f}%)",
         f"Acertos do KBV: {hits_kbv}/{n_total} ({pct_kbv:.1f}%)",
         "",
-        f"Gap (melhor) — média: {df_summary['gap_melhor_pct'].mean():+.2f}% "
-        f"| máx: {df_summary['gap_melhor_pct'].max():+.2f}% "
-        f"| mín: {df_summary['gap_melhor_pct'].min():+.2f}%",
-        f"Gap (média)  — média: {df_summary['gap_media_pct'].mean():+.2f}% "
-        f"| máx: {df_summary['gap_media_pct'].max():+.2f}% "
-        f"| mín: {df_summary['gap_media_pct'].min():+.2f}%",
+        f"Gap (melhor) — media: {df_summary['gap_melhor_pct'].mean():+.2f}% "
+        f"| max: {df_summary['gap_melhor_pct'].max():+.2f}% "
+        f"| min: {df_summary['gap_melhor_pct'].min():+.2f}%",
+        f"Gap (media)  — media: {df_summary['gap_media_pct'].mean():+.2f}% "
+        f"| max: {df_summary['gap_media_pct'].max():+.2f}% "
+        f"| min: {df_summary['gap_media_pct'].min():+.2f}%",
         "-" * 70,
     ]
     return "\n".join(linhas)
 
 
-def run_benchmark(
-    instances_dir=DEFAULT_INSTANCES_DIR,
-    n_runs=10,
-    tempo_limite=60.0,
-    max_sem_melhora=50,
-    seed_base=42,
-    output_runs_csv=DEFAULT_RUNS_CSV,
-    output_summary_csv=DEFAULT_SUMMARY_CSV,
-    output_txt=DEFAULT_TXT,
-    instance_filter=None,
-):
-    instancias = listar_instancias(instances_dir, instance_filter)
+def run_benchmark() -> None:
+    """Executa 30 runs x 16 instancias. Sem parametros."""
+    instancias = listar_instancias(INSTANCES_DIR)
     if not instancias:
-        print("Nenhuma instância encontrada para os critérios informados.")
+        print(f"Nenhuma instancia encontrada em {INSTANCES_DIR}.")
         return
 
-    for p in (output_runs_csv, output_summary_csv, output_txt):
+    for p in (RUNS_CSV, SUMMARY_CSV, TXT):
         os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
 
     print("=" * 90)
-    print("BENCHMARK ILS")
+    print("BENCHMARK ILS — 16 instancias de Ventresca (2012)")
     print(f"Data: {datetime.now():%Y-%m-%d %H:%M:%S}")
-    print(f"Diretório: {instances_dir}")
-    print(f"Instâncias ({len(instancias)}): {[i[0] for i in instancias]}")
-    print(
-        f"Configuração: {n_runs} runs × {tempo_limite}s, "
-        f"max_sem_melhora={max_sem_melhora}, seed_base={seed_base}"
-    )
+    print(f"Diretorio: {INSTANCES_DIR}")
+    print(f"Configuracao: {N_RUNS} runs x ate {TEMPO_LIMITE}s (convergencia em max_sem_melhora={MAX_SEM_MELHORA})")
+    print(f"Seeds: {SEEDS}")
+    print(f"AVISO: tempo total estimado em ~8h se cada run convergir em ~60s.")
+    print(f"       Ctrl+C para interromper (dados parciais serao salvos).")
     print("=" * 90)
 
     rows = []
@@ -268,9 +254,8 @@ def run_benchmark(
         n, m = graph.num_vertices(), sum(len(a) for a in graph.adj_list) // 2
         print(f"\n[{idx}/{len(instancias)}] {nome} (n={n}, m={m}, K={K}, KBV={kbv})")
 
-        for run in range(n_runs):
-            seed = seed_base + run
-            res = executar_ils_uma_run(graph, K, tempo_limite, max_sem_melhora, seed)
+        for run_idx, seed in enumerate(SEEDS):
+            res = executar_ils_uma_run(graph, K, seed)
             f_val = res["f_obtido"]
             gap = (
                 (100.0 * (f_val - kbv) / kbv)
@@ -279,13 +264,8 @@ def run_benchmark(
             )
             rows.append(
                 {
-                    "instancia": nome,
-                    "n": n,
-                    "m": m,
-                    "K": K,
-                    "kbv": kbv,
-                    "run": run,
-                    "seed": seed,
+                    "instancia": nome, "n": n, "m": m, "K": K, "kbv": kbv,
+                    "run": run_idx, "seed": seed,
                     "tempo_s": res["tempo_s"],
                     "f_obtido": f_val,
                     "gap_pct": gap,
@@ -297,91 +277,34 @@ def run_benchmark(
             )
             if res["status"] == "OK":
                 print(
-                    f"  run {run + 1:>3}/{n_runs}: f={f_val:<9} "
-                    f"gap={gap:+7.2f}% t={res['tempo_s']:6.2f}s "
-                    f"iter={res['iteracoes']:>4} ({res['motivo_parada']})"
+                    f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
+                    f"f={f_val:<9} gap={gap:+7.2f}% "
+                    f"t={res['tempo_s']:6.1f}s iter={res['iteracoes']:>4} "
+                    f"({res['motivo_parada']})"
                 )
             else:
                 print(
-                    f"  run {run + 1:>3}/{n_runs}: {res['status']} "
-                    f"t={res['tempo_s']:.2f}s"
+                    f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
+                    f"{res['status']} t={res['tempo_s']:.1f}s"
                 )
 
     elapsed = time.perf_counter() - t_inicio
 
-    # ===== DataFrames =====
+    # ===== DataFrames e saída =====
     df_runs = pd.DataFrame(rows)
     df_summary = _agregar(df_runs)
 
-    df_runs.to_csv(output_runs_csv, index=False, float_format="%.4f")
-    df_summary.to_csv(output_summary_csv, index=False, float_format="%.4f")
-    with open(output_txt, "w", encoding="utf-8") as f:
-        f.write(
-            _gerar_txt(df_summary, n_runs, tempo_limite, max_sem_melhora, seed_base)
-        )
+    df_runs.to_csv(RUNS_CSV, index=False, float_format="%.4f")
+    df_summary.to_csv(SUMMARY_CSV, index=False, float_format="%.4f")
+    with open(TXT, "w", encoding="utf-8") as f:
+        f.write(_gerar_txt(df_summary))
 
-    print(f"\n[OK] {len(instancias)} instâncias processadas em {elapsed / 60:.1f} min")
+    print(f"\n[OK] {len(instancias)} instancias processadas em {elapsed / 3600:.2f} h")
     print("\n" + df_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
-    print(f"\n[OK] {output_runs_csv}")
-    print(f"[OK] {output_summary_csv}")
-    print(f"[OK] {output_txt}")
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Benchmark do ILS no CNP — 16 instâncias de Ventresca (2012)."
-    )
-    parser.add_argument("--instances-dir", default=DEFAULT_INSTANCES_DIR)
-    parser.add_argument(
-        "--instances",
-        nargs="+",
-        default=None,
-        help="Filtra instâncias específicas (nomes).",
-    )
-    parser.add_argument(
-        "--runs",
-        type=int,
-        default=10,
-        help="Número de runs por instância (padrão: 10).",
-    )
-    parser.add_argument(
-        "--tempo",
-        type=float,
-        default=60.0,
-        help="Tempo limite por run em segundos (padrão: 60).",
-    )
-    parser.add_argument(
-        "--max-sem-melhora",
-        type=int,
-        default=50,
-        help="Iterações sem melhoria antes de parar (padrão: 50).",
-    )
-    parser.add_argument(
-        "--seed", type=int, default=42, help="Seed base; run i usa seed+i (padrão: 42)."
-    )
-    parser.add_argument("--output-runs-csv", default=DEFAULT_RUNS_CSV)
-    parser.add_argument("--output-summary-csv", default=DEFAULT_SUMMARY_CSV)
-    parser.add_argument("--output-txt", default=DEFAULT_TXT)
-    parser.add_argument(
-        "--quick", action="store_true", help="Modo rápido (3 runs × 15 s) para testes."
-    )
-    args = parser.parse_args()
-
-    if args.quick:
-        args.runs, args.tempo = 3, 15.0
-
-    run_benchmark(
-        instances_dir=args.instances_dir,
-        n_runs=args.runs,
-        tempo_limite=args.tempo,
-        max_sem_melhora=args.max_sem_melhora,
-        seed_base=args.seed,
-        output_runs_csv=args.output_runs_csv,
-        output_summary_csv=args.output_summary_csv,
-        output_txt=args.output_txt,
-        instance_filter=args.instances,
-    )
+    print(f"\n[OK] {RUNS_CSV}")
+    print(f"[OK] {SUMMARY_CSV}")
+    print(f"[OK] {TXT}")
 
 
 if __name__ == "__main__":
-    main()
+    run_benchmark()
