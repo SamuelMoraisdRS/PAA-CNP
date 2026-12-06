@@ -202,6 +202,8 @@ def _gerar_txt(
     n_total = int(df_summary["n_runs"].sum())
     n_conv = int(df_summary["n_convergencia"].sum())
     hits_kbv = int(df_summary["hits_kbv"].sum())
+    pct_conv = (100.0 * n_conv / n_total) if n_total > 0 else 0.0
+    pct_kbv = (100.0 * hits_kbv / n_total) if n_total > 0 else 0.0
 
     linhas = [
         "BENCHMARK ILS — PROBLEMA DOS NÓS CRÍTICOS",
@@ -214,8 +216,8 @@ def _gerar_txt(
         "RESUMO ESTATÍSTICO",
         "-" * 70,
         f"Execuções totais: {n_total}",
-        f"Execuções que pararam por convergência: {n_conv} ({100.0 * n_conv / n_total:.1f}%)",
-        f"Acertos do KBV: {hits_kbv}/{n_total} ({100.0 * hits_kbv / n_total:.1f}%)",
+        f"Execuções que pararam por convergência: {n_conv} ({pct_conv:.1f}%)",
+        f"Acertos do KBV: {hits_kbv}/{n_total} ({pct_kbv:.1f}%)",
         "",
         f"Gap (melhor) — média: {df_summary['gap_melhor_pct'].mean():+.2f}% "
         f"| máx: {df_summary['gap_melhor_pct'].max():+.2f}% "
