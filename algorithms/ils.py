@@ -91,32 +91,44 @@ def argmin_remocao(grafo: Graph, S: set[int]) -> int:
             melhor_u = u
     return melhor_u
 
+def _swap_aleatorio(grafo, S, K, rng=None):
+    if rng is None:
+        import random
+        rng = random.Random()
+
+    n = grafo.num_vertices()
+    if not S or len(S) >= n:
+        return set(S)
+
+    S_novo = set(S)
+    u = rng.choice(list(S_novo))
+    S_novo.remove(u)
+
+    # Complemento de S (O(n))
+    fora = [x for x in range(n) if x not in S]
+    v = rng.choice(fora)
+
+    S_novo.add(v)
+    return S_novo
 
 def perturbacao(grafo, S, K, rng=None):
     S_original = set(S)
     comps = componentes(grafo, S_original)
     if not comps:
-        return S_original
+        return _swap_aleatorio(grafo, S_original, K, rng)
 
-    comps_ordenados = sorted(comps, key=len, reverse=True)
+    # Uma tentativa: fragmenta o maior componente
+    maior = max(comps, key=len)
+    cobertura = vertex_cover_aleatorio(grafo, maior, rng=rng)
+    S_novo = S_original | cobertura
+    while len(S_novo) > K:
+        u = argmin_remocao(grafo, S_novo)
+        S_novo.remove(u)
 
-    for n_componentes in range(1, len(comps_ordenados) + 1):
-        S_novo = set(S_original)
-        # Fragmenta os n_componentes maiores
-        for comp in comps_ordenados[:n_componentes]:
-            cobertura = vertex_cover_aleatorio(grafo, comp, rng=rng)
-            S_novo |= cobertura
-        # Repara
-        while len(S_novo) > K:
-            u = argmin_remocao(grafo, S_novo)
-            S_novo.remove(u)
-        # Se mudou, retorna
-        if S_novo != S_original:
-            return S_novo
-
-    # Fallback: se nem fragmentando tudo a solução mudou (raro),
-    # força uma troca aleatória
-    return _swap_aleatorio(grafo, S_original, K, rng)
+    # Se a perturbação "desfez" a si mesma, força uma troca
+    if S_novo == S_original:
+        return _swap_aleatorio(grafo, S_original, K, rng)
+    return S_novo
 
 
 def ils(
