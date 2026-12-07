@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Benchmark do ILS no CNP — execucao unica: 30 runs por instancia.
+Benchmark do ILS no CNP — execucao unica: 10 runs por instancia.
 
-Sem opcoes de linha de comando: o script sempre executa 30 runs em cada
+Sem opcoes de linha de comando: o script sempre executa 10 runs em cada
 uma das 16 instancias de Ventresca (2012), com K e KBV de Zhou et al. (2019).
 
 """
@@ -22,7 +22,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from algorithms.ils import ils
+from algorithms.ils import PARAMETROS_PADRAO, ils
+from f_function import f_function
 from graph import Graph
 
 # ===========================================================================
@@ -34,12 +35,13 @@ RUNS_CSV = os.path.join(RESULTS_DIR, "ils_runs.csv")
 SUMMARY_CSV = os.path.join(RESULTS_DIR, "ils_summary.csv")
 TXT = os.path.join(RESULTS_DIR, "ils_benchmark.txt")
 
-N_RUNS = 30
-SEEDS = list(range(N_RUNS))            # 0..29
+N_RUNS = 10
+SEEDS = list(range(N_RUNS))            # 0..9
 
-TEMPO_LIMITE = 3600                    # segundos (timeout por run)
-MAX_SEM_MELHORA = 50                    # parada por convergencia
-SAFETY_TIMEOUT = TEMPO_LIMITE + 60      # margem de seguranca (rede de protecao)
+TEMPO_LIMITE = PARAMETROS_PADRAO["tempo_limite"]        # segundos (timeout por run)
+MAX_SEM_MELHORA = PARAMETROS_PADRAO["max_sem_melhora"]  # parada por convergencia (ajuste_ils.py)
+# O ILS so confere o tempo entre iteracoes, entao uma run pode passar um pouco de TEMPO_LIMITE.
+SAFETY_TIMEOUT = 2 * TEMPO_LIMITE      # margem de seguranca (rede de protecao contra travamento)
 
 # 16 instancias de Ventresca (2012), K e KBV de Zhou et al. (2019).
 # Para ER2344, WS250, WS500, WS1000 e WS1500, o KBV e o do MACNP (melhor global).
@@ -90,9 +92,9 @@ def executar_ils_uma_run(graph: Graph, k: int, seed: int) -> dict:
     """
     Executa uma run do ILS com semente fixa.
 
-    Usa TEMPO_LIMITE (30000 s) como orcamento interno do ILS; na pratica,
+    Usa TEMPO_LIMITE (600 s) como orcamento interno do ILS; na pratica,
     a run termina antes por MAX_SEM_MELHORA. SAFETY_TIMEOUT e a rede de
-    protecao contra travamento (60 s acima do orcamento).
+    protecao contra travamento (o dobro do orcamento).
     """
     import random
 
@@ -109,12 +111,14 @@ def executar_ils_uma_run(graph: Graph, k: int, seed: int) -> dict:
                 rng=rng,
             )
         elapsed = time.perf_counter() - start
+        # confere a solucao: no maximo K vertices e f recalculado igual ao informado
+        confere = len(S) <= k and f_function(graph, set(S)) == f_val
         return {
-            "f_obtido": f_val,
+            "f_obtido": f_val if confere else None,
             "tempo_s": elapsed,
             "iteracoes": n_iter,
             "motivo_parada": motivo,
-            "status": "OK",
+            "status": "OK" if confere else "ERROR: solucao nao confere",
             "removidos": "|".join(str(v) for v in sorted(S)) if S else "",
         }
     except TimeoutException:
@@ -227,7 +231,7 @@ def _gerar_txt(df_summary: pd.DataFrame) -> str:
 
 
 def run_benchmark() -> None:
-    """Executa 30 runs x 16 instancias. Sem parametros."""
+    """Executa N_RUNS runs x 16 instancias. Sem parametros."""
     instancias = listar_instancias(INSTANCES_DIR)
     if not instancias:
         print(f"Nenhuma instancia encontrada em {INSTANCES_DIR}.")
@@ -242,51 +246,58 @@ def run_benchmark() -> None:
     print(f"Diretorio: {INSTANCES_DIR}")
     print(f"Configuracao: {N_RUNS} runs x ate {TEMPO_LIMITE}s (convergencia em max_sem_melhora={MAX_SEM_MELHORA})")
     print(f"Seeds: {SEEDS}")
-    print(f"AVISO: tempo total estimado em ~8h se cada run convergir em ~60s.")
+    print(f"AVISO: tempo total estimado em ~8 h (i7-11850H); ER2344, WS1000 e WS1500 usam o limite de tempo.")
     print(f"       Ctrl+C para interromper (dados parciais serao salvos).")
     print("=" * 90)
 
     rows = []
     t_inicio = time.perf_counter()
 
-    for idx, (nome, filepath, _, _, K, kbv) in enumerate(instancias, 1):
-        graph = Graph(filepath)
-        n, m = graph.num_vertices(), sum(len(a) for a in graph.adj_list) // 2
-        print(f"\n[{idx}/{len(instancias)}] {nome} (n={n}, m={m}, K={K}, KBV={kbv})")
+    interrompido = False
+    try:
+        for idx, (nome, filepath, _, _, K, kbv) in enumerate(instancias, 1):
+            graph = Graph(filepath)
+            n, m = graph.num_vertices(), sum(len(a) for a in graph.adj_list) // 2
+            print(f"\n[{idx}/{len(instancias)}] {nome} (n={n}, m={m}, K={K}, KBV={kbv})")
 
-        for run_idx, seed in enumerate(SEEDS):
-            res = executar_ils_uma_run(graph, K, seed)
-            f_val = res["f_obtido"]
-            gap = (
-                (100.0 * (f_val - kbv) / kbv)
-                if (res["status"] == "OK" and kbv > 0)
-                else None
-            )
-            rows.append(
-                {
-                    "instancia": nome, "n": n, "m": m, "K": K, "kbv": kbv,
-                    "run": run_idx, "seed": seed,
-                    "tempo_s": res["tempo_s"],
-                    "f_obtido": f_val,
-                    "gap_pct": gap,
-                    "iteracoes": res["iteracoes"],
-                    "motivo_parada": res["motivo_parada"],
-                    "status": res["status"],
-                    "removidos": res["removidos"],
-                }
-            )
-            if res["status"] == "OK":
-                print(
-                    f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
-                    f"f={f_val:<9} gap={gap:+7.2f}% "
-                    f"t={res['tempo_s']:6.1f}s iter={res['iteracoes']:>4} "
-                    f"({res['motivo_parada']})"
+            for run_idx, seed in enumerate(SEEDS):
+                res = executar_ils_uma_run(graph, K, seed)
+                f_val = res["f_obtido"]
+                gap = (
+                    (100.0 * (f_val - kbv) / kbv)
+                    if (res["status"] == "OK" and kbv > 0)
+                    else None
                 )
-            else:
-                print(
-                    f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
-                    f"{res['status']} t={res['tempo_s']:.1f}s"
+                rows.append(
+                    {
+                        "instancia": nome, "n": n, "m": m, "K": K, "kbv": kbv,
+                        "run": run_idx, "seed": seed,
+                        "tempo_s": res["tempo_s"],
+                        "f_obtido": f_val,
+                        "gap_pct": gap,
+                        "iteracoes": res["iteracoes"],
+                        "motivo_parada": res["motivo_parada"],
+                        "status": res["status"],
+                        "removidos": res["removidos"],
+                    }
                 )
+                if res["status"] == "OK":
+                    print(
+                        f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
+                        f"f={f_val:<9} gap={gap:+7.2f}% "
+                        f"t={res['tempo_s']:6.1f}s iter={res['iteracoes']:>4} "
+                        f"({res['motivo_parada']})"
+                    )
+                else:
+                    print(
+                        f"  run {run_idx + 1:>2}/{N_RUNS} (seed={seed:>2}): "
+                        f"{res['status']} t={res['tempo_s']:.1f}s"
+                    )
+    except KeyboardInterrupt:
+        interrompido = True
+        print("\n[AVISO] Interrompido (Ctrl+C): salvando as execucoes concluidas.")
+        if not rows:
+            return
 
     elapsed = time.perf_counter() - t_inicio
 
@@ -299,7 +310,8 @@ def run_benchmark() -> None:
     with open(TXT, "w", encoding="utf-8") as f:
         f.write(_gerar_txt(df_summary))
 
-    print(f"\n[OK] {len(instancias)} instancias processadas em {elapsed / 3600:.2f} h")
+    situacao = "INTERROMPIDO" if interrompido else "OK"
+    print(f"\n[{situacao}] {df_runs['instancia'].nunique()} instancias processadas em {elapsed / 3600:.2f} h")
     print("\n" + df_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
     print(f"\n[OK] {RUNS_CSV}")
     print(f"[OK] {SUMMARY_CSV}")

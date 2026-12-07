@@ -2,10 +2,18 @@ import time
 import random
 import math
 
-from f_function import componentes, f_function
+from f_function import componentes, f_function, pairs
 from graph import Graph
 
 from .greedy2_dfs import evaluate_all, greedy2_dfs
+
+# Parametros padrao, usados pela interface (main.py) e pelo benchmark (benchmark_ils.py).
+# max_sem_melhora foi escolhido pelo ajuste de parametros (ajuste_ils.py); o tempo limite
+# (600 s) mantem o benchmark (16 instancias x 10 runs) em cerca de 8 h.
+PARAMETROS_PADRAO = {
+    "tempo_limite": 600,
+    "max_sem_melhora": 200,
+}
 
 
 def vizinhanca_N1(grafo: Graph, s: set[int], K: int) -> tuple[int, int, int]:
@@ -91,6 +99,58 @@ def argmin_remocao(grafo: Graph, S: set[int]) -> int:
             melhor_u = u
     return melhor_u
 
+
+def remocao_gulosa(grafo: Graph, S: set[int], K: int) -> set[int]:
+    """
+    Mesmo resultado que repetir argmin_remocao ate |S| = K, mas sem uma BFS por candidato.
+
+    Os componentes de G - S ficam numa estrutura union-find. Devolver u ao grafo aumenta f em
+    pairs(1 + soma dos |C_i|) - soma dos pairs(|C_i|), sobre os componentes C_i vizinhos de u,
+    o que custa O(grau(u)) em vez de O(n + m). Percorre S na mesma ordem e com o mesmo
+    desempate (primeiro minimo) de argmin_remocao, e altera o proprio conjunto S.
+    """
+    n = grafo.num_vertices()
+    pai = list(range(n))
+    tam = [1] * n
+
+    def raiz(x):
+        while pai[x] != x:
+            pai[x] = pai[pai[x]]
+            x = pai[x]
+        return x
+
+    def unir(a, b):
+        ra, rb = raiz(a), raiz(b)
+        if ra != rb:
+            if tam[ra] < tam[rb]:
+                ra, rb = rb, ra
+            pai[rb] = ra
+            tam[ra] += tam[rb]
+
+    removido = [False] * n
+    for v in S:
+        removido[v] = True
+    for v in range(n):
+        if not removido[v]:
+            for w in grafo.adj_list[v]:
+                if w > v and not removido[w]:
+                    unir(v, w)
+
+    while len(S) > K:
+        melhor_u, melhor_custo = None, math.inf
+        for u in S:
+            raizes = {raiz(w) for w in grafo.adj_list[u] if not removido[w]}
+            custo = pairs(1 + sum(tam[r] for r in raizes)) - sum(pairs(tam[r]) for r in raizes)
+            if custo < melhor_custo:
+                melhor_custo, melhor_u = custo, u
+        S.remove(melhor_u)
+        removido[melhor_u] = False
+        for w in grafo.adj_list[melhor_u]:
+            if not removido[w]:
+                unir(melhor_u, w)
+    return S
+
+
 def _swap_aleatorio(grafo, S, K, rng=None):
     if rng is None:
         import random
@@ -121,9 +181,8 @@ def perturbacao(grafo, S, K, rng=None):
     maior = max(comps, key=len)
     cobertura = vertex_cover_aleatorio(grafo, maior, rng=rng)
     S_novo = S_original | cobertura
-    while len(S_novo) > K:
-        u = argmin_remocao(grafo, S_novo)
-        S_novo.remove(u)
+    # greedy rule 1: equivale a remover argmin_remocao(grafo, S_novo) ate |S_novo| = K
+    remocao_gulosa(grafo, S_novo, K)
 
     # Se a perturbação "desfez" a si mesma, força uma troca
     if S_novo == S_original:

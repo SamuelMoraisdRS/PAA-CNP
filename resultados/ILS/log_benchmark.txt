@@ -1,0 +1,225 @@
+==========================================================================================
+BENCHMARK ILS — 16 instancias de Ventresca (2012)
+Data: 2026-12-07 01:35:03
+Diretorio: /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/Ventresca
+Configuracao: 10 runs x ate 600s (convergencia em max_sem_melhora=200)
+Seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+AVISO: tempo total estimado em ~8 h (i7-11850H); ER2344, WS1000 e WS1500 usam o limite de tempo.
+       Ctrl+C para interromper (dados parciais serao salvos).
+==========================================================================================
+
+[1/16] ErdosRenyi_n250 (n=235, m=350, K=50, KBV=295)
+  run  1/10 (seed= 0): f=313       gap=  +6.10% t=   5.0s iter= 204 (convergencia)
+  run  2/10 (seed= 1): f=300       gap=  +1.69% t=   4.5s iter= 220 (convergencia)
+  run  3/10 (seed= 2): f=313       gap=  +6.10% t=   5.2s iter= 217 (convergencia)
+  run  4/10 (seed= 3): f=301       gap=  +2.03% t=   5.0s iter= 245 (convergencia)
+  run  5/10 (seed= 4): f=300       gap=  +1.69% t=   5.8s iter= 283 (convergencia)
+  run  6/10 (seed= 5): f=313       gap=  +6.10% t=   5.7s iter= 242 (convergencia)
+  run  7/10 (seed= 6): f=298       gap=  +1.02% t=   6.0s iter= 272 (convergencia)
+  run  8/10 (seed= 7): f=300       gap=  +1.69% t=   4.6s iter= 232 (convergencia)
+  run  9/10 (seed= 8): f=300       gap=  +1.69% t=   5.7s iter= 274 (convergencia)
+  run 10/10 (seed= 9): f=313       gap=  +6.10% t=   5.9s iter= 242 (convergencia)
+
+[2/16] ForestFire_n250 (n=250, m=514, K=50, KBV=194)
+  run  1/10 (seed= 0): f=198       gap=  +2.06% t=   2.5s iter= 201 (convergencia)
+  run  2/10 (seed= 1): f=198       gap=  +2.06% t=   2.6s iter= 201 (convergencia)
+  run  3/10 (seed= 2): f=194       gap=  +0.00% t=   3.0s iter= 234 (convergencia)
+  run  4/10 (seed= 3): f=194       gap=  +0.00% t=   3.9s iter= 303 (convergencia)
+  run  5/10 (seed= 4): f=194       gap=  +0.00% t=   4.2s iter= 330 (convergencia)
+  run  6/10 (seed= 5): f=194       gap=  +0.00% t=   3.3s iter= 253 (convergencia)
+  run  7/10 (seed= 6): f=198       gap=  +2.06% t=   2.6s iter= 201 (convergencia)
+  run  8/10 (seed= 7): f=198       gap=  +2.06% t=   2.6s iter= 201 (convergencia)
+  run  9/10 (seed= 8): f=194       gap=  +0.00% t=   3.4s iter= 251 (convergencia)
+  run 10/10 (seed= 9): f=194       gap=  +0.00% t=   3.1s iter= 243 (convergencia)
+
+[3/16] WattsStrogatz_n250 (n=250, m=1246, K=70, KBV=3083)
+  run  1/10 (seed= 0): f=4003      gap= +29.84% t=  45.3s iter= 562 (convergencia)
+  run  2/10 (seed= 1): f=4747      gap= +53.97% t=  16.3s iter= 217 (convergencia)
+  run  3/10 (seed= 2): f=4110      gap= +33.31% t=  16.6s iter= 220 (convergencia)
+  run  4/10 (seed= 3): f=5310      gap= +72.23% t=  13.2s iter= 205 (convergencia)
+  run  5/10 (seed= 4): f=5310      gap= +72.23% t=   7.8s iter= 206 (convergencia)
+  run  6/10 (seed= 5): f=4874      gap= +58.09% t=  19.8s iter= 239 (convergencia)
+  run  7/10 (seed= 6): f=4993      gap= +61.95% t=  14.4s iter= 227 (convergencia)
+  run  8/10 (seed= 7): f=5310      gap= +72.23% t=  15.9s iter= 252 (convergencia)
+  run  9/10 (seed= 8): f=4131      gap= +33.99% t=  16.3s iter= 254 (convergencia)
+  run 10/10 (seed= 9): f=5253      gap= +70.39% t=  14.9s iter= 351 (convergencia)
+
+[4/16] ErdosRenyi_n500 (n=466, m=700, K=80, KBV=1524)
+  run  1/10 (seed= 0): f=1656      gap=  +8.66% t=  12.6s iter= 228 (convergencia)
+  run  2/10 (seed= 1): f=1656      gap=  +8.66% t=  20.4s iter= 352 (convergencia)
+  run  3/10 (seed= 2): f=1620      gap=  +6.30% t=  23.1s iter= 378 (convergencia)
+  run  4/10 (seed= 3): f=1604      gap=  +5.25% t=  22.2s iter= 310 (convergencia)
+  run  5/10 (seed= 4): f=1656      gap=  +8.66% t=  13.3s iter= 243 (convergencia)
+  run  6/10 (seed= 5): f=1604      gap=  +5.25% t=  24.4s iter= 344 (convergencia)
+  run  7/10 (seed= 6): f=1620      gap=  +6.30% t=  27.7s iter= 464 (convergencia)
+  run  8/10 (seed= 7): f=1656      gap=  +8.66% t=  14.1s iter= 256 (convergencia)
+  run  9/10 (seed= 8): f=1620      gap=  +6.30% t=  15.1s iter= 222 (convergencia)
+  run 10/10 (seed= 9): f=1604      gap=  +5.25% t=  21.6s iter= 298 (convergencia)
+
+[5/16] BarabasiAlbert_n500m1 (n=500, m=499, K=50, KBV=195)
+  run  1/10 (seed= 0): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  2/10 (seed= 1): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  3/10 (seed= 2): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  4/10 (seed= 3): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  5/10 (seed= 4): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  6/10 (seed= 5): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  7/10 (seed= 6): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run  8/10 (seed= 7): f=195       gap=  +0.00% t=   4.9s iter= 200 (convergencia)
+  run  9/10 (seed= 8): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+  run 10/10 (seed= 9): f=195       gap=  +0.00% t=   4.8s iter= 200 (convergencia)
+
+[6/16] ForestFire_n500 (n=500, m=828, K=110, KBV=257)
+  run  1/10 (seed= 0): f=257       gap=  +0.00% t=  21.5s iter= 316 (convergencia)
+  run  2/10 (seed= 1): f=257       gap=  +0.00% t=  20.5s iter= 287 (convergencia)
+  run  3/10 (seed= 2): f=257       gap=  +0.00% t=  21.4s iter= 327 (convergencia)
+  run  4/10 (seed= 3): f=257       gap=  +0.00% t=  23.1s iter= 372 (convergencia)
+  run  5/10 (seed= 4): f=257       gap=  +0.00% t=  18.6s iter= 302 (convergencia)
+  run  6/10 (seed= 5): f=257       gap=  +0.00% t=  20.6s iter= 308 (convergencia)
+  run  7/10 (seed= 6): f=257       gap=  +0.00% t=  17.9s iter= 258 (convergencia)
+  run  8/10 (seed= 7): f=257       gap=  +0.00% t=  14.2s iter= 219 (convergencia)
+  run  9/10 (seed= 8): f=258       gap=  +0.39% t=  13.8s iter= 202 (convergencia)
+  run 10/10 (seed= 9): f=258       gap=  +0.39% t=  21.1s iter= 324 (convergencia)
+
+[7/16] WattsStrogatz_n500 (n=500, m=1496, K=125, KBV=2072)
+  run  1/10 (seed= 0): f=2181      gap=  +5.26% t=  59.7s iter= 203 (convergencia)
+  run  2/10 (seed= 1): f=2187      gap=  +5.55% t=  28.3s iter= 210 (convergencia)
+  run  3/10 (seed= 2): f=2232      gap=  +7.72% t=  80.6s iter= 221 (convergencia)
+  run  4/10 (seed= 3): f=2290      gap= +10.52% t=  64.4s iter= 226 (convergencia)
+  run  5/10 (seed= 4): f=2245      gap=  +8.35% t=  45.4s iter= 213 (convergencia)
+  run  6/10 (seed= 5): f=2177      gap=  +5.07% t=  37.9s iter= 215 (convergencia)
+  run  7/10 (seed= 6): f=2241      gap=  +8.16% t=  41.4s iter= 205 (convergencia)
+  run  8/10 (seed= 7): f=2224      gap=  +7.34% t=  44.1s iter= 202 (convergencia)
+  run  9/10 (seed= 8): f=2177      gap=  +5.07% t=  69.7s iter= 248 (convergencia)
+  run 10/10 (seed= 9): f=2141      gap=  +3.33% t=  33.6s iter= 208 (convergencia)
+
+[8/16] ErdosRenyi_n1000 (n=941, m=1400, K=140, KBV=5012)
+  run  1/10 (seed= 0): f=5438      gap=  +8.50% t= 164.3s iter= 566 (convergencia)
+  run  2/10 (seed= 1): f=5235      gap=  +4.45% t=  93.3s iter= 333 (convergencia)
+  run  3/10 (seed= 2): f=5031      gap=  +0.38% t= 219.2s iter= 636 (convergencia)
+  run  4/10 (seed= 3): f=5554      gap= +10.81% t= 115.2s iter= 439 (convergencia)
+  run  5/10 (seed= 4): f=5355      gap=  +6.84% t=  83.1s iter= 339 (convergencia)
+  run  6/10 (seed= 5): f=5510      gap=  +9.94% t= 150.3s iter= 522 (convergencia)
+  run  7/10 (seed= 6): f=5608      gap= +11.89% t=  91.6s iter= 337 (convergencia)
+  run  8/10 (seed= 7): f=5546      gap= +10.65% t= 138.9s iter= 474 (convergencia)
+  run  9/10 (seed= 8): f=5327      gap=  +6.28% t= 162.1s iter= 486 (convergencia)
+  run 10/10 (seed= 9): f=5398      gap=  +7.70% t= 128.8s iter= 435 (convergencia)
+
+[9/16] BarabasiAlbert_n1000m1 (n=1000, m=999, K=75, KBV=558)
+  run  1/10 (seed= 0): f=559       gap=  +0.18% t=  14.6s iter= 200 (convergencia)
+  run  2/10 (seed= 1): f=559       gap=  +0.18% t=  16.7s iter= 200 (convergencia)
+  run  3/10 (seed= 2): f=558       gap=  +0.00% t=  27.6s iter= 400 (convergencia)
+  run  4/10 (seed= 3): f=559       gap=  +0.18% t=  17.1s iter= 200 (convergencia)
+  run  5/10 (seed= 4): f=559       gap=  +0.18% t=  18.3s iter= 200 (convergencia)
+  run  6/10 (seed= 5): f=559       gap=  +0.18% t=  17.1s iter= 200 (convergencia)
+  run  7/10 (seed= 6): f=558       gap=  +0.00% t=  23.7s iter= 363 (convergencia)
+  run  8/10 (seed= 7): f=559       gap=  +0.18% t=  15.6s iter= 200 (convergencia)
+  run  9/10 (seed= 8): f=559       gap=  +0.18% t=  15.4s iter= 200 (convergencia)
+  run 10/10 (seed= 9): f=559       gap=  +0.18% t=  14.0s iter= 200 (convergencia)
+
+[10/16] ForestFire_n1000 (n=1000, m=1817, K=150, KBV=1260)
+  run  1/10 (seed= 0): f=1269      gap=  +0.71% t=  87.2s iter= 273 (convergencia)
+  run  2/10 (seed= 1): f=1269      gap=  +0.71% t= 133.8s iter= 410 (convergencia)
+  run  3/10 (seed= 2): f=1261      gap=  +0.08% t=  97.1s iter= 294 (convergencia)
+  run  4/10 (seed= 3): f=1261      gap=  +0.08% t= 123.7s iter= 381 (convergencia)
+  run  5/10 (seed= 4): f=1269      gap=  +0.71% t= 111.8s iter= 337 (convergencia)
+  run  6/10 (seed= 5): f=1261      gap=  +0.08% t= 122.8s iter= 373 (convergencia)
+  run  7/10 (seed= 6): f=1261      gap=  +0.08% t= 102.9s iter= 315 (convergencia)
+  run  8/10 (seed= 7): f=1269      gap=  +0.71% t= 124.6s iter= 384 (convergencia)
+  run  9/10 (seed= 8): f=1270      gap=  +0.79% t=  75.2s iter= 230 (convergencia)
+  run 10/10 (seed= 9): f=1269      gap=  +0.71% t= 129.8s iter= 394 (convergencia)
+
+[11/16] WattsStrogatz_n1000 (n=1000, m=4996, K=200, KBV=109807)
+  run  1/10 (seed= 0): f=145850    gap= +32.82% t= 537.3s iter= 200 (convergencia)
+  run  2/10 (seed= 1): f=145850    gap= +32.82% t= 551.0s iter= 200 (convergencia)
+  run  3/10 (seed= 2): f=145850    gap= +32.82% t= 532.8s iter= 200 (convergencia)
+  run  4/10 (seed= 3): f=145850    gap= +32.82% t= 517.1s iter= 200 (convergencia)
+  run  5/10 (seed= 4): f=142742    gap= +29.99% t= 600.2s iter= 272 (tempo)
+  run  6/10 (seed= 5): f=145318    gap= +32.34% t= 600.6s iter= 273 (tempo)
+  run  7/10 (seed= 6): f=145850    gap= +32.82% t= 539.7s iter= 200 (convergencia)
+  run  8/10 (seed= 7): f=145850    gap= +32.82% t= 513.1s iter= 200 (convergencia)
+  run  9/10 (seed= 8): f=145850    gap= +32.82% t= 522.6s iter= 200 (convergencia)
+  run 10/10 (seed= 9): f=145850    gap= +32.82% t= 548.3s iter= 200 (convergencia)
+
+[12/16] WattsStrogatz_n1500 (n=1500, m=4498, K=265, KBV=13098)
+  run  1/10 (seed= 0): f=14616     gap= +11.59% t= 601.5s iter= 133 (tempo)
+  run  2/10 (seed= 1): f=14613     gap= +11.57% t= 602.5s iter= 191 (tempo)
+  run  3/10 (seed= 2): f=15146     gap= +15.64% t= 601.3s iter= 151 (tempo)
+  run  4/10 (seed= 3): f=14376     gap=  +9.76% t= 602.8s iter= 260 (tempo)
+  run  5/10 (seed= 4): f=14563     gap= +11.18% t= 370.8s iter= 208 (convergencia)
+  run  6/10 (seed= 5): f=14466     gap= +10.44% t= 547.6s iter= 203 (convergencia)
+  run  7/10 (seed= 6): f=14556     gap= +11.13% t= 446.5s iter= 205 (convergencia)
+  run  8/10 (seed= 7): f=14649     gap= +11.84% t= 601.2s iter= 158 (tempo)
+  run  9/10 (seed= 8): f=14402     gap=  +9.96% t= 600.9s iter= 197 (tempo)
+  run 10/10 (seed= 9): f=14895     gap= +13.72% t= 601.3s iter= 156 (tempo)
+
+[13/16] ForestFire_n2000 (n=2000, m=3413, K=200, KBV=4545)
+  run  1/10 (seed= 0): f=4566      gap=  +0.46% t= 148.8s iter= 213 (convergencia)
+  run  2/10 (seed= 1): f=4570      gap=  +0.55% t= 323.7s iter= 280 (convergencia)
+  run  3/10 (seed= 2): f=4578      gap=  +0.73% t= 310.9s iter= 364 (convergencia)
+  run  4/10 (seed= 3): f=4567      gap=  +0.48% t= 348.8s iter= 352 (convergencia)
+  run  5/10 (seed= 4): f=4580      gap=  +0.77% t= 465.2s iter= 509 (convergencia)
+  run  6/10 (seed= 5): f=4568      gap=  +0.51% t= 328.0s iter= 390 (convergencia)
+  run  7/10 (seed= 6): f=4568      gap=  +0.51% t= 314.6s iter= 360 (convergencia)
+  run  8/10 (seed= 7): f=4564      gap=  +0.42% t= 366.2s iter= 420 (convergencia)
+  run  9/10 (seed= 8): f=4578      gap=  +0.73% t= 197.9s iter= 233 (convergencia)
+  run 10/10 (seed= 9): f=4564      gap=  +0.42% t= 355.8s iter= 433 (convergencia)
+
+[14/16] ErdosRenyi_n2500 (n=2344, m=3500, K=200, KBV=902498)
+  run  1/10 (seed= 0): f=1125576   gap= +24.72% t= 601.6s iter=  30 (tempo)
+  run  2/10 (seed= 1): f=1113754   gap= +23.41% t= 611.3s iter=  31 (tempo)
+  run  3/10 (seed= 2): f=1121339   gap= +24.25% t= 614.0s iter=  32 (tempo)
+  run  4/10 (seed= 3): f=1122003   gap= +24.32% t= 606.0s iter=  30 (tempo)
+  run  5/10 (seed= 4): f=1115765   gap= +23.63% t= 608.1s iter=  30 (tempo)
+  run  6/10 (seed= 5): f=1127895   gap= +24.97% t= 621.4s iter=  31 (tempo)
+  run  7/10 (seed= 6): f=1119101   gap= +24.00% t= 619.7s iter=  29 (tempo)
+  run  8/10 (seed= 7): f=1103631   gap= +22.29% t= 606.0s iter=  27 (tempo)
+  run  9/10 (seed= 8): f=1135147   gap= +25.78% t= 607.8s iter=  27 (tempo)
+  run 10/10 (seed= 9): f=1115658   gap= +23.62% t= 605.1s iter=  27 (tempo)
+
+[15/16] BarabasiAlbert_n2500m1 (n=2500, m=2499, K=100, KBV=3704)
+  run  1/10 (seed= 0): f=3722      gap=  +0.49% t= 102.9s iter= 200 (convergencia)
+  run  2/10 (seed= 1): f=3722      gap=  +0.49% t= 101.5s iter= 200 (convergencia)
+  run  3/10 (seed= 2): f=3722      gap=  +0.49% t= 103.5s iter= 200 (convergencia)
+  run  4/10 (seed= 3): f=3722      gap=  +0.49% t= 101.1s iter= 200 (convergencia)
+  run  5/10 (seed= 4): f=3722      gap=  +0.49% t= 104.2s iter= 200 (convergencia)
+  run  6/10 (seed= 5): f=3722      gap=  +0.49% t= 100.0s iter= 200 (convergencia)
+  run  7/10 (seed= 6): f=3722      gap=  +0.49% t= 103.9s iter= 200 (convergencia)
+  run  8/10 (seed= 7): f=3722      gap=  +0.49% t= 103.0s iter= 200 (convergencia)
+  run  9/10 (seed= 8): f=3722      gap=  +0.49% t= 104.6s iter= 200 (convergencia)
+  run 10/10 (seed= 9): f=3722      gap=  +0.49% t= 101.6s iter= 200 (convergencia)
+
+[16/16] BarabasiAlbert_n5000m1 (n=5000, m=4999, K=150, KBV=10196)
+  run  1/10 (seed= 0): f=10196     gap=  +0.00% t= 353.3s iter= 200 (convergencia)
+  run  2/10 (seed= 1): f=10196     gap=  +0.00% t= 349.3s iter= 200 (convergencia)
+  run  3/10 (seed= 2): f=10196     gap=  +0.00% t= 342.0s iter= 200 (convergencia)
+  run  4/10 (seed= 3): f=10196     gap=  +0.00% t= 342.2s iter= 200 (convergencia)
+  run  5/10 (seed= 4): f=10196     gap=  +0.00% t= 341.3s iter= 200 (convergencia)
+  run  6/10 (seed= 5): f=10196     gap=  +0.00% t= 353.6s iter= 200 (convergencia)
+  run  7/10 (seed= 6): f=10196     gap=  +0.00% t= 327.8s iter= 200 (convergencia)
+  run  8/10 (seed= 7): f=10196     gap=  +0.00% t= 322.4s iter= 200 (convergencia)
+  run  9/10 (seed= 8): f=10196     gap=  +0.00% t= 322.3s iter= 200 (convergencia)
+  run 10/10 (seed= 9): f=10196     gap=  +0.00% t= 323.6s iter= 200 (convergencia)
+
+[OK] 16 instancias processadas em 7.93 h
+
+             instancia    n    m   K    kbv  n_runs  tempo_medio  tempo_min  tempo_max  f_melhor    f_media  f_pior  gap_melhor_pct  gap_media_pct  hits_melhor  hits_kbv  iteracoes_media  n_convergencia
+BarabasiAlbert_n1000m1 1000  999  75    558      10        18.00      13.98      27.59       558     558.80     559            0.00           0.14            2         2           236.30              10
+BarabasiAlbert_n2500m1 2500 2499 100   3704      10       102.64     100.03     104.65      3722    3722.00    3722            0.49           0.49           10         0           200.00              10
+BarabasiAlbert_n5000m1 5000 4999 150  10196      10       337.79     322.26     353.55     10196   10196.00   10196            0.00           0.00           10        10           200.00              10
+ BarabasiAlbert_n500m1  500  499  50    195      10         4.82       4.76       4.93       195     195.00     195            0.00           0.00           10        10           200.00              10
+      ErdosRenyi_n1000  941 1400 140   5012      10       134.68      83.06     219.22      5031    5400.20    5608            0.38           7.75            1         0           456.70              10
+       ErdosRenyi_n250  235  350  50    295      10         5.33       4.48       5.97       298     305.10     313            1.02           3.42            1         0           243.10              10
+      ErdosRenyi_n2500 2344 3500 200 902498      10       610.11     601.58     621.45   1103631 1119986.90 1135147           22.29          24.10            1         0            29.40               0
+       ErdosRenyi_n500  466  700  80   1524      10        19.45      12.60      27.68      1604    1629.60    1656            5.25           6.93            3         0           309.50              10
+      ForestFire_n1000 1000 1817 150   1260      10       110.89      75.16     133.83      1261    1265.90    1270            0.08           0.47            4         0           339.10              10
+      ForestFire_n2000 2000 3413 200   4545      10       315.98     148.80     465.24      4564    4570.30    4580            0.42           0.56            2         0           355.40              10
+       ForestFire_n250  250  514  50    194      10         3.11       2.51       4.15       194     195.60     198            0.00           0.82            6         6           241.80              10
+       ForestFire_n500  500  828 110    257      10        19.27      13.77      23.13       257     257.20     258            0.00           0.08            8         8           291.50              10
+   WattsStrogatz_n1000 1000 4996 200 109807      10       546.26     513.10     600.60    142742  145486.00  145850           29.99          32.49            1         0           214.50               8
+   WattsStrogatz_n1500 1500 4498 265  13098      10       557.65     370.81     602.80     14376   14628.20   15146            9.76          11.68            1         0           186.20               3
+    WattsStrogatz_n250  250 1246  70   3083      10        18.06       7.82      45.34      4003    4804.10    5310           29.84          55.83            1         0           273.30              10
+    WattsStrogatz_n500  500 1496 125   2072      10        50.51      28.34      80.62      2141    2209.50    2290            3.33           6.64            1         0           215.10              10
+
+[OK] /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/resultados/ILS/ils_runs.csv
+[OK] /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/resultados/ILS/ils_summary.csv
+[OK] /home/leonardomm/Área de trabalho/UFRN/PAA-CNP/resultados/ILS/ils_benchmark.txt

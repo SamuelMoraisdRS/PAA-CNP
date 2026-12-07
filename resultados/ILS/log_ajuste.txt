@@ -1,0 +1,91 @@
+
+=== max_sem_melhora = 25 ===
+  BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap_media=   0.00% tempo=   0.6s
+  ErdosRenyi_n250        ref=295    melhor=313    media=    314.8 gap_media=   6.71% tempo=   0.9s
+  ForestFire_n250        ref=194    melhor=194    media=    196.4 gap_media=   1.24% tempo=   0.4s
+  WattsStrogatz_n250     ref=3083   melhor=3987   media=   4366.2 gap_media=  41.62% tempo=   3.8s
+  n_500 (alfa=0,4)       ref=227    melhor=230    media=    233.8 gap_media=   3.00% tempo=   1.7s
+  -> gap medio 10.51% | tempo medio 1.5 s
+
+=== max_sem_melhora = 50 ===
+  BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap_media=   0.00% tempo=   1.3s
+  ErdosRenyi_n250        ref=295    melhor=313    media=    314.8 gap_media=   6.71% tempo=   1.5s
+  ForestFire_n250        ref=194    melhor=194    media=    194.8 gap_media=   0.41% tempo=   1.0s
+  WattsStrogatz_n250     ref=3083   melhor=3987   media=   4366.2 gap_media=  41.62% tempo=   5.9s
+  n_500 (alfa=0,4)       ref=227    melhor=229    media=    231.4 gap_media=   1.94% tempo=   4.1s
+  -> gap medio 10.14% | tempo medio 2.8 s
+
+=== max_sem_melhora = 100 ===
+  BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap_media=   0.00% tempo=   2.5s
+  ErdosRenyi_n250        ref=295    melhor=295    media=    311.2 gap_media=   5.49% tempo=   3.2s
+  ForestFire_n250        ref=194    melhor=194    media=    194.0 gap_media=   0.00% tempo=   1.9s
+  WattsStrogatz_n250     ref=3083   melhor=3752   media=   4254.6 gap_media=  38.00% tempo=  11.0s
+  n_500 (alfa=0,4)       ref=227    melhor=229    media=    230.6 gap_media=   1.59% tempo=   8.7s
+  -> gap medio 9.02% | tempo medio 5.4 s
+
+=== max_sem_melhora = 200 ===
+  BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap_media=   0.00% tempo=   5.0s
+  ErdosRenyi_n250        ref=295    melhor=295    media=    306.8 gap_media=   4.00% tempo=   6.0s
+  ForestFire_n250        ref=194    melhor=194    media=    194.0 gap_media=   0.00% tempo=   3.1s
+  WattsStrogatz_n250     ref=3083   melhor=3752   media=   4254.6 gap_media=  38.00% tempo=  19.4s
+  n_500 (alfa=0,4)       ref=227    melhor=228    media=    229.6 gap_media=   1.15% tempo=  15.5s
+  -> gap medio 8.63% | tempo medio 9.8 s
+
+=== max_sem_melhora = 400 ===
+  BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap_media=   0.00% tempo=   9.8s
+  ErdosRenyi_n250        ref=295    melhor=295    media=    306.8 gap_media=   4.00% tempo=  10.7s
+  ForestFire_n250        ref=194    melhor=194    media=    194.0 gap_media=   0.00% tempo=   5.7s
+  WattsStrogatz_n250     ref=3083   melhor=3752   media=   4207.4 gap_media=  36.47% tempo=  35.9s
+  n_500 (alfa=0,4)       ref=227    melhor=228    media=    228.6 gap_media=   0.70% tempo=  37.5s
+  -> gap medio 8.24% | tempo medio 19.9 s
+
+AJUSTE DE PARÂMETROS DO ILS
+Data: 2026-12-06 23:23:28
+Plataforma: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz | Linux 7.2.15+kali-amd64 | Python 3.14.10
+Conjunto de ajuste: BarabasiAlbert_n500m1, ErdosRenyi_n250, ForestFire_n250, WattsStrogatz_n250, n_500 (alfa=0,4)
+5 execuções por instância (sementes 1000..1004), tempo limite 60 s
+Critério: menor max_sem_melhora com gap médio <= menor gap médio + 0.5 p.p.
+
+max_sem_melhora  gap médio (%)  tempo médio (s)
+             25          10.51              1.5
+             50          10.14              2.8
+            100           9.02              5.4
+            200           8.63              9.8  <= escolhido
+            400           8.24             19.9
+
+Por instância (melhor / média das execuções / gap da média / tempo médio):
+  max_sem_melhora = 25
+    BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap=   0.00% tempo=   0.6s
+    ErdosRenyi_n250        ref=295    melhor=313    media=    314.8 gap=   6.71% tempo=   0.9s
+    ForestFire_n250        ref=194    melhor=194    media=    196.4 gap=   1.24% tempo=   0.4s
+    WattsStrogatz_n250     ref=3083   melhor=3987   media=   4366.2 gap=  41.62% tempo=   3.8s
+    n_500 (alfa=0,4)       ref=227    melhor=230    media=    233.8 gap=   3.00% tempo=   1.7s
+  max_sem_melhora = 50
+    BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap=   0.00% tempo=   1.3s
+    ErdosRenyi_n250        ref=295    melhor=313    media=    314.8 gap=   6.71% tempo=   1.5s
+    ForestFire_n250        ref=194    melhor=194    media=    194.8 gap=   0.41% tempo=   1.0s
+    WattsStrogatz_n250     ref=3083   melhor=3987   media=   4366.2 gap=  41.62% tempo=   5.9s
+    n_500 (alfa=0,4)       ref=227    melhor=229    media=    231.4 gap=   1.94% tempo=   4.1s
+  max_sem_melhora = 100
+    BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap=   0.00% tempo=   2.5s
+    ErdosRenyi_n250        ref=295    melhor=295    media=    311.2 gap=   5.49% tempo=   3.2s
+    ForestFire_n250        ref=194    melhor=194    media=    194.0 gap=   0.00% tempo=   1.9s
+    WattsStrogatz_n250     ref=3083   melhor=3752   media=   4254.6 gap=  38.00% tempo=  11.0s
+    n_500 (alfa=0,4)       ref=227    melhor=229    media=    230.6 gap=   1.59% tempo=   8.7s
+  max_sem_melhora = 200
+    BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap=   0.00% tempo=   5.0s
+    ErdosRenyi_n250        ref=295    melhor=295    media=    306.8 gap=   4.00% tempo=   6.0s
+    ForestFire_n250        ref=194    melhor=194    media=    194.0 gap=   0.00% tempo=   3.1s
+    WattsStrogatz_n250     ref=3083   melhor=3752   media=   4254.6 gap=  38.00% tempo=  19.4s
+    n_500 (alfa=0,4)       ref=227    melhor=228    media=    229.6 gap=   1.15% tempo=  15.5s
+  max_sem_melhora = 400
+    BarabasiAlbert_n500m1  ref=195    melhor=195    media=    195.0 gap=   0.00% tempo=   9.8s
+    ErdosRenyi_n250        ref=295    melhor=295    media=    306.8 gap=   4.00% tempo=  10.7s
+    ForestFire_n250        ref=194    melhor=194    media=    194.0 gap=   0.00% tempo=   5.7s
+    WattsStrogatz_n250     ref=3083   melhor=3752   media=   4207.4 gap=  36.47% tempo=  35.9s
+    n_500 (alfa=0,4)       ref=227    melhor=228    media=    228.6 gap=   0.70% tempo=  37.5s
+
+Escolhido: max_sem_melhora = 200
+Tempo total do ajuste: 16.4 min
+
+[OK] resultados/ILS/ajuste.csv e resultados/ILS/ajuste.txt

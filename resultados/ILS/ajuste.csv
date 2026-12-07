@@ -1,0 +1,126 @@
+max_sem_melhora,instancia,K,referencia,semente,f,gap_pct,tempo_s,iteracoes,motivo_parada
+25,BarabasiAlbert_n500m1,50,195,1000,195,0.0000,0.6453,25,convergencia
+25,BarabasiAlbert_n500m1,50,195,1001,195,0.0000,0.6760,25,convergencia
+25,BarabasiAlbert_n500m1,50,195,1002,195,0.0000,0.6180,25,convergencia
+25,BarabasiAlbert_n500m1,50,195,1003,195,0.0000,0.6313,25,convergencia
+25,BarabasiAlbert_n500m1,50,195,1004,195,0.0000,0.6662,25,convergencia
+25,ErdosRenyi_n250,50,295,1000,313,6.1017,1.1138,45,convergencia
+25,ErdosRenyi_n250,50,295,1001,313,6.1017,0.9819,37,convergencia
+25,ErdosRenyi_n250,50,295,1002,322,9.1525,0.5796,25,convergencia
+25,ErdosRenyi_n250,50,295,1003,313,6.1017,0.8733,28,convergencia
+25,ErdosRenyi_n250,50,295,1004,313,6.1017,1.0450,40,convergencia
+25,ForestFire_n250,50,194,1000,198,2.0619,0.3970,26,convergencia
+25,ForestFire_n250,50,194,1001,194,0.0000,0.5857,43,convergencia
+25,ForestFire_n250,50,194,1002,198,2.0619,0.3433,26,convergencia
+25,ForestFire_n250,50,194,1003,194,0.0000,0.3692,30,convergencia
+25,ForestFire_n250,50,194,1004,198,2.0619,0.4067,26,convergencia
+25,WattsStrogatz_n250,70,3083,1000,5310,72.2348,2.0899,38,convergencia
+25,WattsStrogatz_n250,70,3083,1001,4129,33.9280,6.0639,34,convergencia
+25,WattsStrogatz_n250,70,3083,1002,3987,29.3221,3.5820,41,convergencia
+25,WattsStrogatz_n250,70,3083,1003,4095,32.8252,4.4901,39,convergencia
+25,WattsStrogatz_n250,70,3083,1004,4310,39.7989,2.8891,36,convergencia
+25,"n_500 (alfa=0,4)",100,227,1000,234,3.0837,1.5721,41,convergencia
+25,"n_500 (alfa=0,4)",100,227,1001,236,3.9648,1.0973,25,convergencia
+25,"n_500 (alfa=0,4)",100,227,1002,230,1.3216,2.4880,55,convergencia
+25,"n_500 (alfa=0,4)",100,227,1003,236,3.9648,0.9005,25,convergencia
+25,"n_500 (alfa=0,4)",100,227,1004,233,2.6432,2.3904,62,convergencia
+50,BarabasiAlbert_n500m1,50,195,1000,195,0.0000,1.2577,50,convergencia
+50,BarabasiAlbert_n500m1,50,195,1001,195,0.0000,1.3136,50,convergencia
+50,BarabasiAlbert_n500m1,50,195,1002,195,0.0000,1.3047,50,convergencia
+50,BarabasiAlbert_n500m1,50,195,1003,195,0.0000,1.2841,50,convergencia
+50,BarabasiAlbert_n500m1,50,195,1004,195,0.0000,1.2240,50,convergencia
+50,ErdosRenyi_n250,50,295,1000,313,6.1017,1.7215,70,convergencia
+50,ErdosRenyi_n250,50,295,1001,313,6.1017,1.5685,62,convergencia
+50,ErdosRenyi_n250,50,295,1002,322,9.1525,0.9848,50,convergencia
+50,ErdosRenyi_n250,50,295,1003,313,6.1017,1.4581,53,convergencia
+50,ErdosRenyi_n250,50,295,1004,313,6.1017,1.6522,65,convergencia
+50,ForestFire_n250,50,194,1000,194,0.0000,1.1537,80,convergencia
+50,ForestFire_n250,50,194,1001,194,0.0000,0.9251,68,convergencia
+50,ForestFire_n250,50,194,1002,198,2.0619,0.7461,51,convergencia
+50,ForestFire_n250,50,194,1003,194,0.0000,0.6926,55,convergencia
+50,ForestFire_n250,50,194,1004,194,0.0000,1.3394,98,convergencia
+50,WattsStrogatz_n250,70,3083,1000,5310,72.2348,3.4188,63,convergencia
+50,WattsStrogatz_n250,70,3083,1001,4129,33.9280,10.0863,59,convergencia
+50,WattsStrogatz_n250,70,3083,1002,3987,29.3221,5.0279,66,convergencia
+50,WattsStrogatz_n250,70,3083,1003,4095,32.8252,6.5581,64,convergencia
+50,WattsStrogatz_n250,70,3083,1004,4310,39.7989,4.4190,61,convergencia
+50,"n_500 (alfa=0,4)",100,227,1000,234,3.0837,2.4586,66,convergencia
+50,"n_500 (alfa=0,4)",100,227,1001,231,1.7621,5.7081,133,convergencia
+50,"n_500 (alfa=0,4)",100,227,1002,230,1.3216,3.8131,80,convergencia
+50,"n_500 (alfa=0,4)",100,227,1003,229,0.8811,5.2624,116,convergencia
+50,"n_500 (alfa=0,4)",100,227,1004,233,2.6432,3.4324,87,convergencia
+100,BarabasiAlbert_n500m1,50,195,1000,195,0.0000,2.5115,100,convergencia
+100,BarabasiAlbert_n500m1,50,195,1001,195,0.0000,2.4724,100,convergencia
+100,BarabasiAlbert_n500m1,50,195,1002,195,0.0000,2.4305,100,convergencia
+100,BarabasiAlbert_n500m1,50,195,1003,195,0.0000,2.4885,100,convergencia
+100,BarabasiAlbert_n500m1,50,195,1004,195,0.0000,2.4725,100,convergencia
+100,ErdosRenyi_n250,50,295,1000,313,6.1017,2.8442,120,convergencia
+100,ErdosRenyi_n250,50,295,1001,313,6.1017,2.7611,112,convergencia
+100,ErdosRenyi_n250,50,295,1002,322,9.1525,1.8690,100,convergencia
+100,ErdosRenyi_n250,50,295,1003,295,0.0000,5.4450,220,convergencia
+100,ErdosRenyi_n250,50,295,1004,313,6.1017,2.8900,115,convergencia
+100,ForestFire_n250,50,194,1000,194,0.0000,1.7385,130,convergencia
+100,ForestFire_n250,50,194,1001,194,0.0000,1.5892,118,convergencia
+100,ForestFire_n250,50,194,1002,194,0.0000,2.7770,199,convergencia
+100,ForestFire_n250,50,194,1003,194,0.0000,1.2616,105,convergencia
+100,ForestFire_n250,50,194,1004,194,0.0000,1.9287,148,convergencia
+100,WattsStrogatz_n250,70,3083,1000,5310,72.2348,5.8689,113,convergencia
+100,WattsStrogatz_n250,70,3083,1001,4129,33.9280,17.4373,109,convergencia
+100,WattsStrogatz_n250,70,3083,1002,3987,29.3221,8.1763,116,convergencia
+100,WattsStrogatz_n250,70,3083,1003,4095,32.8252,12.6760,114,convergencia
+100,WattsStrogatz_n250,70,3083,1004,3752,21.6996,10.8624,195,convergencia
+100,"n_500 (alfa=0,4)",100,227,1000,231,1.7621,13.0027,309,convergencia
+100,"n_500 (alfa=0,4)",100,227,1001,230,1.3216,11.4109,271,convergencia
+100,"n_500 (alfa=0,4)",100,227,1002,230,1.3216,5.9371,130,convergencia
+100,"n_500 (alfa=0,4)",100,227,1003,229,0.8811,7.6259,166,convergencia
+100,"n_500 (alfa=0,4)",100,227,1004,233,2.6432,5.4438,137,convergencia
+200,BarabasiAlbert_n500m1,50,195,1000,195,0.0000,4.8850,200,convergencia
+200,BarabasiAlbert_n500m1,50,195,1001,195,0.0000,4.8769,200,convergencia
+200,BarabasiAlbert_n500m1,50,195,1002,195,0.0000,5.0564,200,convergencia
+200,BarabasiAlbert_n500m1,50,195,1003,195,0.0000,4.9567,200,convergencia
+200,BarabasiAlbert_n500m1,50,195,1004,195,0.0000,5.0156,200,convergencia
+200,ErdosRenyi_n250,50,295,1000,313,6.1017,5.3811,220,convergencia
+200,ErdosRenyi_n250,50,295,1001,313,6.1017,5.1694,212,convergencia
+200,ErdosRenyi_n250,50,295,1002,300,1.6949,6.1873,315,convergencia
+200,ErdosRenyi_n250,50,295,1003,295,0.0000,7.9200,320,convergencia
+200,ErdosRenyi_n250,50,295,1004,313,6.1017,5.3109,215,convergencia
+200,ForestFire_n250,50,194,1000,194,0.0000,2.9395,230,convergencia
+200,ForestFire_n250,50,194,1001,194,0.0000,2.8824,218,convergencia
+200,ForestFire_n250,50,194,1002,194,0.0000,3.9646,299,convergencia
+200,ForestFire_n250,50,194,1003,194,0.0000,2.4823,205,convergencia
+200,ForestFire_n250,50,194,1004,194,0.0000,3.2185,248,convergencia
+200,WattsStrogatz_n250,70,3083,1000,5310,72.2348,11.0085,213,convergencia
+200,WattsStrogatz_n250,70,3083,1001,4129,33.9280,32.7891,209,convergencia
+200,WattsStrogatz_n250,70,3083,1002,3987,29.3221,14.2466,216,convergencia
+200,WattsStrogatz_n250,70,3083,1003,4095,32.8252,23.8070,214,convergencia
+200,WattsStrogatz_n250,70,3083,1004,3752,21.6996,15.1468,295,convergencia
+200,"n_500 (alfa=0,4)",100,227,1000,231,1.7621,17.6436,409,convergencia
+200,"n_500 (alfa=0,4)",100,227,1001,230,1.3216,15.8457,371,convergencia
+200,"n_500 (alfa=0,4)",100,227,1002,230,1.3216,9.7195,230,convergencia
+200,"n_500 (alfa=0,4)",100,227,1003,229,0.8811,12.2120,266,convergencia
+200,"n_500 (alfa=0,4)",100,227,1004,228,0.4405,22.1153,549,convergencia
+400,BarabasiAlbert_n500m1,50,195,1000,195,0.0000,9.8931,400,convergencia
+400,BarabasiAlbert_n500m1,50,195,1001,195,0.0000,9.6850,400,convergencia
+400,BarabasiAlbert_n500m1,50,195,1002,195,0.0000,9.9498,400,convergencia
+400,BarabasiAlbert_n500m1,50,195,1003,195,0.0000,9.8500,400,convergencia
+400,BarabasiAlbert_n500m1,50,195,1004,195,0.0000,9.7922,400,convergencia
+400,ErdosRenyi_n250,50,295,1000,313,6.1017,10.2997,420,convergencia
+400,ErdosRenyi_n250,50,295,1001,313,6.1017,10.0635,412,convergencia
+400,ErdosRenyi_n250,50,295,1002,300,1.6949,10.2179,515,convergencia
+400,ErdosRenyi_n250,50,295,1003,295,0.0000,12.5656,520,convergencia
+400,ErdosRenyi_n250,50,295,1004,313,6.1017,10.2512,415,convergencia
+400,ForestFire_n250,50,194,1000,194,0.0000,5.8202,430,convergencia
+400,ForestFire_n250,50,194,1001,194,0.0000,5.3035,418,convergencia
+400,ForestFire_n250,50,194,1002,194,0.0000,6.6704,499,convergencia
+400,ForestFire_n250,50,194,1003,194,0.0000,4.8080,405,convergencia
+400,ForestFire_n250,50,194,1004,194,0.0000,6.0726,448,convergencia
+400,WattsStrogatz_n250,70,3083,1000,5310,72.2348,21.4102,413,convergencia
+400,WattsStrogatz_n250,70,3083,1001,3893,26.2731,60.0869,467,tempo
+400,WattsStrogatz_n250,70,3083,1002,3987,29.3221,27.1969,416,convergencia
+400,WattsStrogatz_n250,70,3083,1003,4095,32.8252,47.3301,414,convergencia
+400,WattsStrogatz_n250,70,3083,1004,3752,21.6996,23.6661,495,convergencia
+400,"n_500 (alfa=0,4)",100,227,1000,230,1.3216,36.8699,837,convergencia
+400,"n_500 (alfa=0,4)",100,227,1001,229,0.8811,37.7230,872,convergencia
+400,"n_500 (alfa=0,4)",100,227,1002,228,0.4405,41.3489,902,convergencia
+400,"n_500 (alfa=0,4)",100,227,1003,228,0.4405,39.5235,860,convergencia
+400,"n_500 (alfa=0,4)",100,227,1004,228,0.4405,31.8524,749,convergencia
